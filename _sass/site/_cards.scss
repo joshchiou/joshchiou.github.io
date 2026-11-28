@@ -102,7 +102,7 @@
   letter-spacing: -0.01em;
 }
 
-// "Illustration · synthetic data" tag, bottom left of a card image.
+// "Illustration · synthetic data" tag, top left of a card image.
 .project-img-wrap,
 .research-theme-img-wrap {
   position: relative;
@@ -111,7 +111,7 @@
 .img-tag {
   position: absolute;
   left: 8px;
-  bottom: 8px;
+  top: 8px;
   z-index: 2;
   font-size: 0.66rem;
   line-height: 1.5;

@@ -479,7 +479,7 @@ mock-up laid over the real pages.
   represent those of my employer." (this page only, not the footer). The code is public; the
   dashboard is open to peer reviewers and will be public after peer review.
 - Synthetic illustrations are labeled "Illustration with synthetic data", without "it shows no
-  study results": a tag at the bottom left of the Lilly card image on the homepage and on
+  study results": a tag at the top left of the Lilly and Pfizer card images on the homepage and on
   `/projects/`, and a caption under the figure on the Lilly and Pfizer pages. The Lilly page shows
   a wider, labeled render (`lilly-proteomics-labeled.webp`: time, change from baseline, log2 fold
   change, −log10(FDR)); the cards keep the unlabeled drawing.
