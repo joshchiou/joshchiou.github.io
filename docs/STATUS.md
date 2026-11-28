@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-11-28 · branch `site-review-2026-11` (uncommitted, not pushed)_
+_Last updated: 2026-11-28 · branch `site-review-2026-11` (committed; last commit not pushed)_
 
 The one-page handoff: what is true right now, what is waiting on whom, and where the detail
 lives. Rewritten in place at the end of each working session; history is in git and in
@@ -15,8 +15,8 @@ joshchiou.github.io. Start at [`../CLAUDE.md`](../CLAUDE.md), then
 ## 2. Current state
 
 - **What is live** is the last `deploy.yml` build from `master`, at `aec19e1` (a Scholar stats
-  update). Nothing from the 2026-11-28 session is live: it is all uncommitted in the working tree
-  on `site-review-2026-11`. Josh has not yet asked for a commit or a pull request.
+  update). Nothing from the 2026-11-28 session is live: it is committed on
+  `site-review-2026-11`; `master` on GitHub has all but the last commit, and no build has passed yet.
 - **This session** ran a reader review (six cold readers, accessibility, backend, front end),
   decided every finding on a mock-up, and built the result:
   - Reader-facing changes and what was declined:
@@ -46,6 +46,15 @@ joshchiou.github.io. Start at [`../CLAUDE.md`](../CLAUDE.md), then
   Node 22 in every workflow, nokogiri 1.19.7 and activesupport 8.1.4.1 (newer than Dependabot's
   #75 and #76, which this supersedes; #77's loofah is no longer a dependency), and a monthly
   `update-pixi-lock.yml`.
+- **Citations checked against Crossref (all 40 entries).** Three author lists had been cut short
+  by the April import from Google Scholar and are now complete: the multi-ancestry T2D paper (25
+  to 355 authors), ONECUT1 (28 to 40), and the fetal chromatin atlas (27 to 43). Two consortium
+  authors were added, and three DOIs that pointed at the wrong paper or nowhere were corrected
+  (Genome Biology 2019, JCI 2023, Science Advances 2021).
+- **First run on GitHub:** the review commits were pushed to `master` on 2026-11-28 and the build
+  job failed at "Install Chromium" (Playwright 1.60 has no build for the new `ubuntu-latest`), so
+  nothing deployed. The build job is now pinned to `ubuntu-24.04`. The steps after it (CV PDF,
+  tests, link check, deploy) have still never run on GitHub.
 - **A mistake to know about:** a local test of `update_pixi_lock.py` opened pull request #80 and
   dispatched the old "Deploy site" workflow on its branch. The run was cancelled before its deploy
   job started, the pull request was closed, and the branch was deleted. The script now needs

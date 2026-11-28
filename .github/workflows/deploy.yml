@@ -42,7 +42,7 @@ env:
 jobs:
   build:
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # Playwright 1.60 has no browser build for the newer ubuntu-latest image
     env:
       # bibtex-ruby fails on the bib's non-ASCII names under a US-ASCII locale.
       LANG: C.UTF-8
