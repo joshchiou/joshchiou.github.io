@@ -6,6 +6,14 @@
 // Dimensions
 $max-content-width: {{ site.max_width }};
 
+// Icon glyphs from _data/icons.yml, keyed by their two classes: (width, height, descent, SVG data URI).
+// _sass/site/_icons.scss draws them.
+$icons: (
+{%- for set in site.data.icons %}{% for icon in set[1] %}
+  ({{ set[0] }}, {{ icon[0] }}): ({{ icon[1].w }}, {{ icon[1].h }}, {{ icon[1].descent }}, "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {{ icon[1].w }} {{ icon[1].h }}'%3E{{ icon[1].svg | replace: '"', "'" | replace: '%', '%25' | replace: '#', '%23' | replace: '<', '%3C' | replace: '>', '%3E' }}%3C/svg%3E"),
+{%- endfor %}{% endfor %}
+);
+
 @import
   "variables",
   "themes",
@@ -15,13 +23,5 @@ $max-content-width: {{ site.max_width }};
   "cv",
   "tabs",
   "typograms",
-  "projects",
-  "custom",
-  "font-awesome/fontawesome",
-  "font-awesome/brands",
-  "font-awesome/solid",
-  "font-awesome/regular",
-  "tabler-icons/tabler-icons.scss",
-  "tabler-icons/tabler-icons-filled.scss",
-  "tabler-icons/tabler-icons-outline.scss"
+  "custom"
 ;

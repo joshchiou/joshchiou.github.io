@@ -24,7 +24,7 @@ genome-wide association study (GWAS) loci {% cite chiou2021single %}.
 
 Before the single-cell work, I co-led a study that mapped chromatin accessibility and 3D chromatin
 contacts in human islets to connect distal type 2 diabetes risk variants to the genes they likely
-regulate {% cite greenwald2019pancreatic %}. Later work identified two beta cell subtypes whose
+regulate {% cite greenwald2019pancreatic %}. Later work, which I co-led, identified two beta cell subtypes whose
 abundance shifts in type 2 diabetes and whose accessible chromatin is enriched for type 2
 diabetes risk variants {% cite wang2023integrating %}.
 

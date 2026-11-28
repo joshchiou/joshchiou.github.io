@@ -2,7 +2,7 @@
 """Render the travel project card: a world map of visited countries and cities.
 
 Reads assets/json/world-countries.geojson, _data/travel_countries.yml, and
-_data/travel_cities.yml; writes assets/img/projects/fun/travel.svg (16:10).
+_data/travel_cities.yml; writes assets/img/projects/fun/travel.webp (16:10).
 Re-run after editing the travel data files.
 
 Usage:
@@ -18,12 +18,15 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from io import BytesIO  # noqa: E402
+
+from PIL import Image  # noqa: E402
 import numpy as np  # noqa: E402
 import yaml  # noqa: E402
 from matplotlib.patches import Polygon  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT = ROOT / "assets/img/projects/fun/travel.svg"
+OUT = ROOT / "assets/img/projects/fun/travel.webp"
 
 SURFACE = "#fcfcfb"
 LAND = "#e6e5e1"
@@ -90,7 +93,10 @@ def main():
     ax.set_xlim(LON_MIN, LON_MAX)
     ax.set_ylim(yc - w / 3.2, yc + w / 3.2)  # 16:10
     ax.set_aspect("auto")
-    fig.savefig(OUT, format="svg", facecolor=SURFACE, metadata={"Date": None})
+    # WebP, not SVG: the country outlines made a 290 kB vector file for a card shown 250 px wide.
+    buf = BytesIO()
+    fig.savefig(buf, format="png", dpi=200, facecolor=SURFACE)
+    Image.open(buf).convert("RGB").save(OUT, "WEBP", quality=90, method=6)
     print(f"Wrote {OUT.relative_to(ROOT)}: {len(visited)} countries, {len(cities)} cities")
 
 

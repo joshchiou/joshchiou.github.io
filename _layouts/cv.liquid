@@ -11,6 +11,7 @@ layout: default
             href="{{ page.cv_pdf | prepend: 'assets/pdf/' | relative_url}}"
             target="_blank"
             rel="noopener noreferrer"
+            download="Joshua-Chiou-CV.pdf"
             class="float-right"
             aria-label="Download CV as PDF"
             title="Download CV as PDF"
@@ -32,7 +33,10 @@ layout: default
         {{ site.last_name }}, PhD
       </div>
       <div class="cv-print-role">{{ cv_current.title }} · {{ cv_current.institution }}</div>
-      <div class="cv-print-contact">{{ site.email }} · {{ site.url | remove: 'https://' }} · {{ cv_current.location }}</div>
+      <div class="cv-print-contact">
+        <a href="mailto:{{ site.email }}">{{ site.email }}</a> · <a href="{{ site.url }}">{{ site.url | remove: 'https://' }}</a> ·
+        {{ cv_current.location }}
+      </div>
     </div>
 
     <article>
@@ -41,7 +45,7 @@ layout: default
         {% for entry in site.data.cv %}
           <a class="anchor" id="{{ entry.title }}"></a>
           <div class="card mt-3 p-3">
-            <h3 class="card-title font-weight-medium">{{ entry.title }}</h3>
+            <h2 class="card-title font-weight-medium h3">{{ entry.title }}</h2>
             <div>
               {% if entry.type == 'list' %}
                 {% include cv/list.liquid %}
@@ -76,6 +80,7 @@ layout: default
             href="{{ page.cv_pdf | prepend: 'assets/pdf/' | relative_url}}"
             target="_blank"
             rel="noopener noreferrer"
+            download="Joshua-Chiou-CV.pdf"
             class="float-right"
             aria-label="Download CV as PDF"
             title="Download CV as PDF"
@@ -99,7 +104,7 @@ layout: default
           {% if data[0] == 'meta' or data[1].size == 0 %} {% continue %} {% endif %}
           <a class="anchor" id="{{ data[0] }}"></a>
           <div class="card mt-3 p-3">
-            <h3 class="card-title font-weight-medium">{{ data[0] | capitalize }}</h3>
+            <h2 class="card-title font-weight-medium h3">{{ data[0] | capitalize }}</h2>
             <div>
               {% case data[0] %}
                 {% when 'basics' %}

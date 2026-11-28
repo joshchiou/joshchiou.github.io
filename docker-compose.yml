@@ -1,7 +1,6 @@
-# this file uses prebuilt image in dockerhub
+# Builds the image from this repo's Dockerfile (Ruby 3.3, gems from Gemfile.lock).
 services:
   jekyll:
-    image: amirpourmand/al-folio:latest
     build: .
     ports:
       - 8080:8080

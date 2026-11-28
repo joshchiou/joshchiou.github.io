@@ -1,0 +1,236 @@
+// Typography, links, focus, header, footer and other rules every page uses.
+
+body {
+  font-family:
+    "Inter",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+  line-height: 1.65;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  letter-spacing: -0.02em;
+}
+
+// Scroll progress bar: 4px instead of upstream's 1px.
+progress {
+  height: 4px;
+  top: 60px;
+}
+
+// Matches the fixed navbar's height, so site.js does not move the page when it measures it.
+body.fixed-top-nav {
+  padding-top: 60px;
+}
+
+// Inline links in prose: distinguishable without relying on color.
+.post article p a:not(.btn),
+.post article li a:not(.btn),
+.post-description a,
+.news a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in srgb, currentColor 45%, transparent);
+
+  &:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+// Visible keyboard focus everywhere. MDB's .btn:focus { outline: 0 } outranks the rule below, so
+// buttons get their own.
+.btn:focus-visible {
+  outline: 2px solid var(--global-theme-color) !important;
+  outline-offset: 2px;
+}
+
+// Visible keyboard focus everywhere.
+a,
+button,
+input,
+summary,
+[tabindex] {
+  &:focus-visible {
+    outline: 2px solid var(--global-theme-color);
+    outline-offset: 2px;
+    border-radius: 2px;
+  }
+}
+
+// Numbers that line up: years, stats, counts.
+.talk-year,
+.timeline-year,
+.cv .badge,
+.publication-count {
+  font-variant-numeric: tabular-nums;
+}
+
+// Scroll entrance animations: visible by default, hidden only once the
+// observer in assets/js/site.js has started (html.anim-ready).
+.animate-in {
+  transition:
+    opacity 0.45s ease-out,
+    transform 0.45s ease-out;
+}
+
+html.anim-ready .animate-in:not(.visible) {
+  opacity: 0;
+  transform: translateY(16px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-in {
+    transition: none;
+  }
+
+  html.anim-ready .animate-in:not(.visible) {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+// Footer social icons: smaller, one row on a phone.
+.social .contact-icons {
+  font-size: 2rem;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.25rem 0.75rem;
+}
+
+.footer-updated {
+  white-space: nowrap;
+}
+
+// Carousels use the accent color, not Swiper's default blue.
+.swiper {
+  --swiper-navigation-color: var(--global-theme-color);
+  --swiper-pagination-color: var(--global-theme-color);
+}
+
+// Touch targets: small dots and buttons get a larger invisible hit area.
+.swiper-pagination-bullet,
+.bike-carousel-dot {
+  position: relative;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: -9px;
+  }
+}
+
+// Short pages: keep the footer at the bottom of the window.
+body {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+body > footer.sticky-bottom {
+  margin-top: auto !important; // the footer also carries Bootstrap's .mt-5 (!important)
+}
+
+body > main {
+  flex: 1 0 auto;
+}
+
+// ---------------------------------------------------------------- site review, Nov 2026
+
+// Theme toggle: the filled sun is drawn small inside its em box, so at the stock 16px it read as a
+// speck on the white header. Same size for all three states, in the text color.
+#light-toggle {
+  color: var(--global-text-color);
+
+  #light-toggle-system,
+  #light-toggle-dark,
+  #light-toggle-light {
+    font-size: 1.2rem;
+    line-height: 1;
+    padding-top: 11px;
+  }
+}
+
+// Native controls and scrollbars follow the site theme, not the OS: without this the search
+// modal (Ctrl+K) and other scroll areas kept bright white scrollbars in dark mode.
+html[data-theme="light"] {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+// scrollbar-color is inherited, so it reaches the list inside ninja-keys' shadow DOM.
+ninja-keys {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--global-text-color) 30%, transparent) transparent;
+}
+
+// Ctrl+K palette: placeholder, group labels and "No results" in the muted text color, which meets
+// 4.5:1 in both themes (the component's own grays were 3.3:1 and 3.0:1). The page's rules win over
+// the component's :host(.dark) ones.
+ninja-keys,
+ninja-keys.dark {
+  --ninja-placeholder-color: var(--global-text-color-light);
+  --ninja-group-text-color: var(--global-text-color-light);
+}
+
+// Theme switch: no transitions while data-theme changes (assets/js/theme.js adds the class for
+// two frames), so colors flip at once instead of fading through mid-gray.
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+  transition: none !important;
+}
+
+// Tables (the /news/ list) get their dark colors from CSS, not from the table-dark class that
+// theme.js adds after the page loads, so dark mode shows the right text color on first paint.
+html[data-theme="dark"] .table {
+  color: var(--global-text-color);
+}
+
+// Skip link (_layouts/default.liquid): hidden until it gets keyboard focus.
+.skip-link {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  z-index: 2000;
+  padding: 0.5rem 0.9rem;
+  border-radius: 6px;
+  background: var(--global-theme-color);
+  color: #fff;
+  font-size: 0.9rem;
+  transform: translateY(-200%);
+
+  &:focus,
+  &:focus-visible {
+    transform: none;
+    color: #fff;
+    text-decoration: none;
+  }
+
+  html[data-theme="dark"] & {
+    color: #1c1c1d;
+  }
+}
+
+main#main-content:focus {
+  outline: none;
+}
+
+// ── 2026-11 review ──────────────────────────────────────────────────────────
+
+// Anchored targets and keyboard focus stay clear of the fixed navbar.
+html {
+  scroll-padding-top: 72px;
+}

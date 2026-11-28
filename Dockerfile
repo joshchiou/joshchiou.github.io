@@ -1,40 +1,32 @@
-FROM ruby:latest
-ENV DEBIAN_FRONTEND noninteractive
+# Local preview container: `docker compose up`, then http://localhost:8080.
+# Ruby 3.3 and the gems in Gemfile.lock, as in CI (which gets Ruby 3.3 from pixi.lock).
+FROM ruby:3.3-bookworm
 
-Label MAINTAINER Amir Pourmand
+ENV DEBIAN_FRONTEND=noninteractive
 
 RUN apt-get update -y && apt-get install -y --no-install-recommends \
-    locales \
-    imagemagick \
     build-essential \
-    zlib1g-dev \
-    python3-pip \
-    inotify-tools procps && \
-    apt-get clean && rm -rf /var/lib/apt/lists/* /var/cache/apt/archives/* && \
-    pip install nbconvert --break-system-packages
+    git \
+    imagemagick \
+    inotify-tools \
+    locales \
+    procps \
+    zlib1g-dev && \
+    apt-get clean && rm -rf /var/lib/apt/lists/*
 
+RUN sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && locale-gen
 
-RUN sed -i '/en_US.UTF-8/s/^# //g' /etc/locale.gen && \
-    locale-gen
-
-
+# bibtex-ruby fails on the bib's non-ASCII names under a US-ASCII locale.
 ENV LANG=en_US.UTF-8 \
     LANGUAGE=en_US:en \
     LC_ALL=en_US.UTF-8 \
     JEKYLL_ENV=production
 
-RUN mkdir /srv/jekyll
-
-ADD Gemfile.lock /srv/jekyll
-ADD Gemfile /srv/jekyll
-
 WORKDIR /srv/jekyll
 
-# install jekyll and dependencies
-RUN gem install jekyll bundler
+COPY Gemfile Gemfile.lock /srv/jekyll/
+RUN gem install bundler -v "$(tail -n 1 Gemfile.lock | tr -d ' ')" && bundle install --no-cache
 
-RUN bundle install --no-cache
-# && rm -rf /var/lib/gems/3.1.0/cache
 EXPOSE 8080
 
 COPY bin/entry_point.sh /tmp/entry_point.sh

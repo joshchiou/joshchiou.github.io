@@ -14,7 +14,7 @@
           year: 2026 - now
           maindescription: >-
             I lead translational proteomics across late-stage obesity and cardiometabolic trials,
-            including head-to-head comparisons such as SURMOUNT-5. The proteomics data help explain
+            including SURMOUNT-5. The proteomics data help explain
             how the drugs work and point to biomarkers that inform clinical development.
         - title: Senior Advisor, Genomics
           year: 2025 - 2026
@@ -37,7 +37,7 @@
           maindescription: >-
             I worked on cardiovascular and renal target discovery with biologists, machine learning
             researchers, and scientists in functional genomics and platform development. The work
-            combined human genetics and functional genomics with large language models. I also led the team that built the
+            combined human genetics and functional genomics with large language models. I also co-led the team that built the
             cloud infrastructure for genomics analysis across the organization.
         - title: Senior Computational Geneticist
           year: 2021 - 2023
@@ -71,8 +71,8 @@
         - title: Research Associate
           year: 2015 - 2016
           maindescription: >-
-            I optimized a cell-based companion diagnostic assay for HIV; the assay was later acquired by
-            a major pharmaceutical company.
+            At IncellDx, a companion diagnostics company, I optimized a cell-based companion
+            diagnostic assay for HIV; the assay was later acquired by a major pharmaceutical company.
 
     - title: Microbiology Intern
       institution: National Aeronautics and Space Administration
@@ -114,7 +114,7 @@
   contents:
     - year: 2023
       items:
-        - text: "Solving the Science Challenge"
+        - text: "Solving the Science Challenge, an internal competition that funds cross-functional emerging scientific ideas"
           org: "Pfizer Integrative Biology"
     - year: 2020
       items:
@@ -122,7 +122,7 @@
           org: "ASHG"
           link: "https://www.ashg.org/wp-content/uploads/2020/10/ASHG20_Epstein_WebListingUpdated.pdf"
         - text: "Annual Investigator Meeting Scholarship"
-          org: "HIRN"
+          org: "Human Islet Research Network (HIRN)"
           link: "https://hirnetwork.org/news/news-awards/hirn2020_scholarship"
     - year: 2018 - 2020
       items:
@@ -158,6 +158,12 @@
   type: time_table
   contents:
     - title: "Tirzepatide was associated with differential proteomic responses compared to semaglutide: exploratory findings from the SURMOUNT-5 trial"
+      institution: ASHG Annual Meeting
+      location: Montreal, Canada
+      year: 2026
+      description:
+        - Poster
+    - title: "Tirzepatide was associated with differential proteomic responses compared to semaglutide: exploratory findings from the SURMOUNT-5 trial"
       institution: EASD 62nd Annual Meeting
       location: Milan, Italy
       year: 2026
@@ -172,6 +178,62 @@
       year: 2025
       description:
         - Invited talk
+    - title: "Combining human genetics with single-cell epigenomics and deep learning for drug discovery"
+      institution: AMP Symposium
+      location: Bethesda, MD
+      year: 2024
+      description:
+        - Invited talk
+      linkitems:
+        - linkname: video
+          link: "https://youtu.be/M4Xz7Sdq_Rg?t=2265"
+        - linkname: program
+          link: "https://fnih.org/wp-content/uploads/2024/02/AMP-Symposium-Program-for-Website.pdf"
+    - title: "A single-cell epigenomics atlas for predicting functional GWAS variants with deep learning"
+      institution: AMP-CMD Parliament meeting
+      location: Lexington, MA
+      year: 2024
+      description:
+        - Platform talk
+    - title: "Genetic insights into causal genes and directionality through large-scale colocalization of metabolite and protein QTLs"
+      institution: ASHG Annual Meeting
+      location: Washington, DC
+      year: 2023
+      description:
+        - Poster
+      linkitems:
+        - linkname: abstracts
+          link: "https://www.ashg.org/wp-content/uploads/2023/10/ASHG2023-PosterAbstracts.pdf"
+    - title: "Large-scale genetic association and single cell accessible chromatin mapping define cell type-specific mechanisms of type 1 diabetes risk"
+      institution: ASHG Annual Meeting
+      location: Virtual
+      year: 2020
+      description:
+        - Poster
+    - title: "Single cell accessible chromatin in pancreatic islets reveals cell type- and state-specific regulatory programs of type 2 diabetes risk variants"
+      institution: HIRN Annual Investigator Meeting
+      location: Washington, DC
+      year: 2019
+      description:
+        - Platform talk
+      linkitems:
+        - linkname: meeting
+          link: "https://hirnetwork.org/news-meetings/hirn2019"
+    - title: "A novel type 1 diabetes susceptibility locus affects CFTR regulation in pancreatic ductal cells"
+      institution: ASHG Annual Meeting
+      location: San Diego, CA
+      year: 2018
+      description:
+        - Platform talk
+    - title: "Alternative Topologies to Build the HK97-like (Johnson) Fold for Protein Chainmail"
+      institution: Southern California Society for Microscopy and Microanalysis (SCSMM)
+      location: Pasadena, CA
+      year: 2015
+      description:
+        - Poster
+      linkitems:
+        - linkname: announcement
+          link: "http://scsmm.msalas.wpengine.com/wp-content/uploads/sites/14/2019/11/2015-02-07-Annc.pdf"
 - title: Technical Skills
   type: skill_chips
   contents:
@@ -179,10 +241,10 @@
       icon: fa-solid fa-dna
       items:
         - GWAS
-        - ExWAS
         - Fine-mapping
         - Colocalization
         - Mendelian randomization
+        - ExWAS
         - pQTL
         - eQTL
         - Polygenic risk scores
@@ -200,10 +262,13 @@
     - title: Proteomics & Translational Research
       icon: fa-solid fa-flask
       items:
+        - Clinical trial proteomics
         - Olink
         - SomaScan
-        - Clinical trial proteomics
         - Biomarker discovery
+        - Longitudinal mixed models (MMRM)
+        - Mediation analysis
+        - Pathway enrichment
         - EHR integration
         - Survival analysis
         - Target identification
@@ -213,10 +278,10 @@
       icon: fa-solid fa-robot
       items:
         - Machine learning
-        - Predictive modeling
         - Deep learning
-        - LLM integration
         - Agentic AI workflows
+        - LLM integration
+        - Predictive modeling
         - Prompt engineering
     - title: Programming
       icon: fa-solid fa-code
@@ -224,8 +289,8 @@
         - Python
         - R
         - SQL
-        - pandas
         - polars
+        - pandas
         - dask
         - scanpy
         - PyTorch
@@ -237,13 +302,14 @@
       icon: fa-solid fa-server
       items:
         - AWS (S3, EC2, Batch)
-        - HPC clusters
-        - Unix
         - Nextflow
         - Docker
+        - Git
+        - DNAnexus
+        - HPC clusters
+        - Unix
         - Singularity
         - Conda
         - Pixi
         - uv
-        - Git
         - FAIR data principles

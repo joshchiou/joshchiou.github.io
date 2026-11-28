@@ -1,16 +1,23 @@
 name: Lighthouse CI
 
+# Audits the live site after each deploy. The build-and-check workflow also runs on PRs and on
+# PR branches, so only its runs on master (which deploy) trigger an audit.
+
 on:
   workflow_run:
-    workflows: ["Deploy site"]
+    workflows: ["Build, check, and deploy"]
     types:
       - completed
+    branches: [master]
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   lighthouse:
     runs-on: ubuntu-latest
-    if: ${{ github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch' }}
+    if: ${{ github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event != 'pull_request') }}
     steps:
       - name: Checkout 🛎️
         uses: actions/checkout@v7
@@ -18,7 +25,7 @@ jobs:
       - name: Set up Node.js 📦
         uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Install Lighthouse CI
         run: npm install -g @lhci/cli

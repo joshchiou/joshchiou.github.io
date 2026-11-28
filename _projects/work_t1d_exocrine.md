@@ -12,13 +12,14 @@ related_publications: true
 
 <div class="project-tldr">
   <strong>TL;DR</strong>
-  Some type 1 diabetes risk variants act in exocrine pancreas cells (acinar and ductal), not only in immune cells.
+  Type 1 diabetes risk variants are enriched in regulatory elements of exocrine pancreas cells (acinar and ductal), not only of immune cells.
 </div>
 
 Type 1 diabetes (T1D) is usually described as a disease of the pancreatic islets: the immune
 system destroys the beta cells that make insulin. For my PhD, I combined T1D genome-wide
 association study (GWAS) results with single-cell chromatin accessibility maps of the human
-pancreas and found that many T1D risk variants are active in acinar and ductal cells. These are
+pancreas and found that T1D risk variants are enriched in regulatory elements active in acinar and
+ductal cells. These are
 the exocrine cells that make digestive enzymes and carry them to the gut. The finding, published
 in _Nature_ {% cite chiou2021interpreting %}, pointed to the exocrine pancreas as part of the disease.
 

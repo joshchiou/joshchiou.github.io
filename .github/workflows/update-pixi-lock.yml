@@ -1,0 +1,44 @@
+name: Update pixi.lock
+
+# Dependabot does not update pixi.lock. This runs `pixi update` monthly and opens a pull request
+# with the new lock; the build and checks run on that branch before anything is merged.
+
+on:
+  schedule:
+    - cron: "17 9 1 * *" # The 1st of each month, 09:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  update-pixi-lock:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: write # to dispatch deploy.yml on the PR branch
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Set up pixi environment
+        uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: v0.84.2
+          environments: data
+          activate-environment: data
+          locked: true
+
+      - name: Configure git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Update the lock
+        run: pixi update --no-install
+
+      - name: Open a pull request if the lock changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/update_pixi_lock.py --pr

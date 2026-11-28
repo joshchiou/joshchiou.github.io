@@ -1,0 +1,389 @@
+// Cycling page: stats, chart tabs, bike carousel, featured rides.
+
+/*******************************************************************************
+ * Bike garage: carousel
+ ******************************************************************************/
+
+.bike-carousel {
+  margin-bottom: 2rem;
+}
+
+.bike-carousel-viewport {
+  overflow: hidden;
+}
+
+.bike-carousel-track {
+  display: flex;
+  gap: 1rem;
+  transition: transform 0.35s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  will-change: transform;
+
+  .bike-card {
+    flex: 0 0 88%;
+    min-width: 0;
+    margin: 0;
+  }
+
+  @media (min-width: 768px) {
+    .bike-card {
+      flex: 0 0 46%;
+    }
+  }
+
+  @media (max-width: 575px) {
+    .bike-card {
+      flex: 0 0 92%;
+    }
+  }
+}
+
+.bike-carousel-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-top: 0.85rem;
+}
+
+.bike-carousel-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--global-divider-color);
+  background: var(--global-card-bg-color);
+  color: var(--global-text-color);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  padding: 0;
+  transition:
+    border-color 0.15s ease,
+    color 0.15s ease,
+    opacity 0.15s ease;
+
+  &:hover:not(:disabled) {
+    border-color: var(--global-theme-color);
+    color: var(--global-theme-color);
+  }
+
+  &:disabled {
+    opacity: 0.28;
+    cursor: default;
+  }
+}
+
+.bike-carousel-dots {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.bike-carousel-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--global-divider-color);
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  transition:
+    width 0.2s ease,
+    background 0.2s ease;
+
+  &.active {
+    background: var(--global-theme-color);
+    width: 20px;
+  }
+}
+
+.bike-card {
+  border: 1px solid var(--global-divider-color);
+  border-radius: 10px;
+  background: var(--global-card-bg-color);
+  overflow: hidden;
+}
+
+.bike-card-img-wrap {
+  img {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    display: block;
+  }
+}
+
+.bike-card-body {
+  padding: 1rem 1.25rem 1.25rem;
+}
+
+.bike-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.bike-card-title {
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--global-text-color);
+}
+
+.bike-card-status {
+  display: inline-block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  padding: 0.15em 0.6em;
+  border-radius: 999px;
+  background: var(--global-theme-color);
+  color: #fff;
+}
+
+.bike-chip-group {
+  margin-bottom: 0.6rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.bike-chip-group-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: var(--global-text-color-light);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.3rem;
+}
+
+.bike-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.bike-chip {
+  display: inline-block;
+  padding: 0.2rem 0.65rem;
+  border: 1px solid var(--global-theme-color);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--global-text-color);
+  background-color: transparent;
+  white-space: nowrap;
+}
+
+/*******************************************************************************
+ * Chart toggle (segmented control)
+ ******************************************************************************/
+
+.chart-toggle {
+  display: inline-flex;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.chart-toggle-btn {
+  padding: 0.3rem 0.85rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  border: none;
+  background: transparent;
+  color: var(--global-text-color-light);
+  cursor: pointer;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+
+  &:not(:last-child) {
+    border-right: 1px solid var(--global-divider-color);
+  }
+
+  &:hover {
+    background: rgba(0, 0, 0, 0.04);
+  }
+
+  &.active {
+    background: var(--global-theme-color);
+    color: #fff;
+  }
+}
+
+html[data-theme="dark"] .chart-toggle-btn:hover:not(.active) {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+/*******************************************************************************
+ * Featured rides
+ ******************************************************************************/
+
+.featured-rides {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1rem;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+.featured-ride-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--global-card-bg-color);
+  transition: box-shadow 0.15s ease;
+
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+}
+
+.featured-ride-img {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  display: block;
+
+  @media (max-width: 575px) {
+    height: 150px;
+  }
+}
+
+.featured-ride-body {
+  padding: 1rem 1.25rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.featured-ride-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin: 0 0 0.25rem;
+  color: var(--global-text-color);
+}
+
+.featured-ride-meta {
+  font-size: 0.78rem;
+  color: var(--global-text-color-light);
+  margin-bottom: 0.5rem;
+}
+
+.featured-ride-story {
+  font-size: 0.88rem;
+  color: var(--global-text-color);
+  margin: 0;
+  line-height: 1.5;
+}
+
+/*******************************************************************************
+ * Bike card expand/collapse
+ ******************************************************************************/
+
+.bike-card-details {
+  max-height: 0;
+  overflow: hidden;
+  transition:
+    max-height 0.3s ease,
+    padding 0.3s ease;
+  padding: 0 1.25rem;
+
+  &.expanded {
+    max-height: 500px;
+    padding: 0 1.25rem 1.25rem;
+  }
+}
+
+.bike-card-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.5rem;
+  border: none;
+  border-top: 1px solid var(--global-divider-color);
+  background: transparent;
+  color: var(--global-text-color-light);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.15s ease;
+
+  &:hover {
+    color: var(--global-theme-color);
+  }
+
+  i {
+    font-size: 0.65rem;
+    transition: transform 0.3s ease;
+  }
+}
+
+/*******************************************************************************
+ * Strava link button
+ ******************************************************************************/
+
+.strava-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--global-theme-color);
+  text-decoration: none;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--global-theme-color);
+  border-radius: 999px;
+  transition:
+    background 0.15s ease,
+    color 0.15s ease;
+
+  &:hover {
+    background: var(--global-theme-color);
+    color: #fff;
+  }
+}
+
+// Cycling year-over-year delta (set by assets/js/pages/cycling.js).
+.stat-delta-up {
+  color: #1e8449;
+}
+
+.stat-delta-down {
+  color: #c0392b;
+}
+
+html[data-theme="dark"] {
+  .stat-delta-up {
+    color: #4cc97a;
+  }
+
+  .stat-delta-down {
+    color: #ff7b6b;
+  }
+}
+
+// Cycling: the tiles are all-time totals; this year's miles and pace get their own line.
+.cycling-stats-scope {
+  margin: 0.15rem 0 0.35rem;
+  font-size: 0.75rem;
+  color: var(--global-text-color-light);
+}
+
+.cycling-year-line {
+  font-size: 0.88rem;
+  color: var(--global-text-color);
+}

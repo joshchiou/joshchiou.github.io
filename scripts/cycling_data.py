@@ -33,7 +33,9 @@ from pathlib import Path
 from xml.etree import ElementTree
 from zoneinfo import ZoneInfo
 
-DATA = Path(__file__).resolve().parent.parent / "_data"
+from sitelib.datafiles import load_json, write_json
+from sitelib.paths import DATA
+
 ARCHIVE = DATA / "cycling_strava_archive.json"
 RIDES = DATA / "cycling_rides.json"
 STATS = DATA / "cycling_stats.json"
@@ -46,12 +48,14 @@ TO_M = {"m": 1.0, "cm": 0.01, "km": 1000.0, "ft": 0.3048, "mi": 1609.344}
 TO_MIN = {"min": 1.0, "s": 1 / 60, "hr": 60.0, "h": 60.0}
 
 
-def load(path: Path, default):
-    return json.loads(path.read_text()) if path.exists() else default
+def load(path: Path, default: object) -> object:
+    """Parse a JSON data file, or return `default` if it doesn't exist."""
+    return load_json(path) if path.exists() else default
 
 
-def write(path: Path, data) -> None:
-    path.write_text(json.dumps(data, indent=1) + "\n")
+def write(path: Path, data: object) -> None:
+    """Write a data file; indent 1 keeps the ride list's diffs small."""
+    write_json(path, data, indent=1)
     print(f"  wrote {path.name}")
 
 

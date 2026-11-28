@@ -93,17 +93,21 @@ The fun pages pull from their own data files: cycling from `_data/cycling_*.json
 
 ## Automation
 
-| Workflow                            | When                                                          | What it does                                                                                              |
-| ----------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| Deploy site (`deploy.yml`)          | Push to master, manual, and after each data workflow succeeds | Builds, runs `check_site.py`, renders the CV PDF, runs PurgeCSS, deploys to GitHub Pages                  |
-| Add Ride                            | When the iPhone Shortcut posts a finished ride                | Adds it to `_data/cycling_rides.json` and rebuilds the cycling data ([cycling-data.md](cycling-data.md))  |
-| Update GitHub Stats                 | Tuesdays                                                      | Refreshes `_data/github_stats.json`, including stats for every repo in `repositories.yml`                 |
-| Update Scholar Stats                | Wednesdays                                                    | Refreshes `_data/scholar_stats.json` via SerpAPI (`SERPAPI_KEY` secret); a red run means stale numbers    |
-| Discover New Publications           | Thursdays                                                     | Opens a PR with ORCID works missing from `papers.bib`                                                     |
-| Enrich Publication Metadata         | Manual                                                        | Opens a PR adding abstracts, PMIDs, and open-access PDF links                                             |
-| Lint, Check for broken links        | Pull requests                                                 | Prettier (`npx prettier --check .`) and lychee on the source files; both should pass                      |
-| Site checks                         | Pull requests, pushes to master, Mondays                      | Builds the site; runs `check_site.py`, `check_sri.py`, and the tests in `tests/`, including browser tests |
-| Lighthouse CI, broken links on site | After deploy                                                  | Performance and built-site link checks                                                                    |
+| Workflow                                | When                                                            | What it does                                                                                                                                                                                               |
+| --------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build, check, and deploy (`deploy.yml`) | Pull requests, push to master, manual, after each data workflow | Builds once (strict front matter), runs `check_site.py`, PurgeCSS, the CV PDF, the tests in `tests/` (browser tests included) and an offline link check on that build; on master, deploys that exact build |
+| Add Ride                                | When the iPhone Shortcut posts a finished ride                  | Adds it to `_data/cycling_rides.json`, rebuilds the cycling data, runs `check_site.py`, pushes ([cycling-data.md](cycling-data.md))                                                                        |
+| Update GitHub Stats                     | Tuesdays                                                        | Refreshes `_data/github_stats.json`, including stats for every repo in `repositories.yml`; any failed request fails the run and changes nothing                                                            |
+| Update Scholar Stats                    | Wednesdays                                                      | Refreshes `_data/scholar_stats.json` via SerpAPI (`SERPAPI_KEY` secret); a red run means stale numbers                                                                                                     |
+| Discover New Publications               | Thursdays                                                       | Opens a PR with ORCID works missing from `papers.bib`, then starts Build, check, and deploy on its branch                                                                                                  |
+| Enrich Publication Metadata             | Manual                                                          | Opens a PR adding abstracts, PMIDs, and open-access PDF links, then starts Build, check, and deploy on its branch                                                                                          |
+| External checks                         | Mondays, manual                                                 | `check_sri.py` and `check_preprints.py`, which call outside services, so they never fail an unrelated PR                                                                                                   |
+| Lint, Check for broken links            | Pull requests                                                   | Prettier (`npx prettier --check .`) and lychee on the source files; both should pass                                                                                                                       |
+| Lighthouse CI                           | After each deploy from master                                   | Performance, accessibility, and SEO scores for the live site                                                                                                                                               |
+
+Every workflow gets its tools from the lockfiles: `prefix-dev/setup-pixi` installs an
+environment from `pixi.lock` (Ruby, Node, Python and its packages), then `bundle install` and
+`npm ci` read `Gemfile.lock` and `package-lock.json`. Nothing is installed unpinned.
 
 Generated data files, vendored files, and the historical notes in `docs/superpowers/` are listed in
 `.prettierignore`. Sites that block bots, gated URLs, and Liquid expressions (which lychee would
@@ -116,29 +120,34 @@ compares it with the built HTML, so pages can't disagree with each other or with
 checks the data files themselves: duplicate bib keys or DOIs, missing fields, a top journal spelled
 differently, an h-index that the citation count can't support, cities in countries that aren't
 listed. Data that a workflow has stopped refreshing shows as a warning, not a failure. Run it after
-a local build with `python3 scripts/check_site.py`. When you add a page that shows a number, add a
+a local build with `pixi run -e ci python scripts/check_site.py`. When you add a page that shows a number, add a
 check for it.
 
 `scripts/check_preprints.py` asks the bioRxiv/medRxiv API whether each preprint has been published
 and fails if one has, since the entry should then be replaced by the journal version. It also
-catches preprint DOIs that don't exist. It runs weekly in Site checks.
+catches preprint DOIs that don't exist. It runs weekly in External checks, not on PRs.
 
 `scripts/check_sri.py` downloads every CDN library in `_config.yml` and compares it with its
 integrity hash. A wrong hash makes the browser refuse the script without any visible error; that is
 how the cocktails and travel carousels stopped responding. Run it whenever you change a library's
-URL or version.
+URL or version; it also runs weekly in External checks.
 
 `tests/test_interactive.py` loads every built page in headless Chromium and fails on JavaScript
 errors, blocked scripts, or missing local files, then drives each interactive feature: the cocktails
 and travel carousels, the travel map and bars, the cycling chart tabs and bike carousel, the Home
 Assistant diagram, the code page filters, publication search, site search, the theme toggle, the
 mobile menu, and the homepage count-up. When you add an interactive feature, add a test for it.
+`tests/test_frontend.py` checks what visitors don't see directly: structured data that parses,
+cache-busted `main.css`, responsive images, an SVG for every icon class, no sideways scroll at 320px,
+clean pages in dark mode and with the CDN unreachable, the menu button below 768px, the search
+palette (loads on first use, finds papers, "No results", focus back on close), the theme toggle's
+label, and phone layout shift under 0.1. Set `SITE_DIR` to test a build outside `_site`.
 Run everything locally with:
 
 ```bash
-bundle exec jekyll build && npx purgecss -c purgecss.config.js
-python3 scripts/check_site.py && python3 scripts/check_sri.py
-python3 -m pytest tests   # needs `pip install pytest pyyaml playwright`
+pixi run -e ci bundle exec jekyll build --strict_front_matter && pixi run -e ci npx purgecss -c purgecss.config.js
+pixi run -e ci python scripts/check_site.py && pixi run -e data python scripts/check_sri.py
+pixi run -e ci python -m pytest tests
 ```
 
 Where jsDelivr is blocked (cloud sandboxes), set `CDN_FALLBACK=npm` to serve the CDN files from

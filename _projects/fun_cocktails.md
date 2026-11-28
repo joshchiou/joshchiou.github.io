@@ -6,8 +6,8 @@ img: assets/img/projects/fun/cocktails-peaflower-sour.webp
 og_image: /assets/img/projects/og/cocktails-peaflower-sour.jpg
 importance: 3
 category: fun
-images:
-  slider: true
+libs: [swiper]
+scripts: [cocktails]
 ---
 
 This started with Swinford Spirits, a creative cocktail lounge in San Diego that I loved and
@@ -68,19 +68,3 @@ A few cocktail bars I've liked, close to home and on the road.
   <div class="swiper-button-prev"></div>
   <div class="swiper-button-next"></div>
 </div>
-
-<script>
-window.addEventListener('load', function () {
-  if (typeof Swiper !== 'undefined') {
-    new Swiper('.cocktail-gallery-swiper', {
-      slidesPerView: 1,
-      pagination: { el: '.cocktail-gallery-swiper .swiper-pagination', clickable: true },
-      navigation: {
-        nextEl: '.cocktail-gallery-swiper .swiper-button-next',
-        prevEl: '.cocktail-gallery-swiper .swiper-button-prev'
-      },
-      autoHeight: true
-    });
-  }
-});
-</script>

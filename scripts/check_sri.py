@@ -10,9 +10,13 @@ Files come from the CDN URL. If the CDN can't be reached and the URL is a jsDeli
 URL, the file is read from the npm registry tarball instead, which jsDelivr serves
 byte for byte.
 
+Runs weekly and on manual dispatch in the External checks workflow, not on PRs, so a CDN
+outage can't fail an unrelated change. Run it yourself whenever you change a library's URL,
+version, or hash.
+
 Usage:
-    python3 scripts/check_sri.py           # files that can't be downloaded are skipped
-    python3 scripts/check_sri.py --strict  # ...or fail (CI, where the CDN is reachable)
+    pixi run -e data python scripts/check_sri.py           # files that can't be downloaded are skipped
+    pixi run -e data python scripts/check_sri.py --strict  # ...or fail (CI, where the CDN is reachable)
 """
 
 import argparse
@@ -22,23 +26,27 @@ import io
 import re
 import sys
 import tarfile
-import urllib.request
-from pathlib import Path
 
-import yaml
+import requests
 
-ROOT = Path(__file__).resolve().parent.parent
+from sitelib import http
+from sitelib.datafiles import load_yaml
+from sitelib.paths import CONFIG
+
 JSDELIVR = re.compile(r"https://cdn\.jsdelivr\.net/npm/((?:@[^/]+/)?[^@/]+)@([^/]+)/(.+)")
 _tarballs: dict[tuple[str, str], tarfile.TarFile] = {}
 
 
+DOWNLOAD_ERRORS = (requests.RequestException, ValueError, FileNotFoundError, tarfile.TarError)
+
+
 def fetch(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "check_sri"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return resp.read()
+    """Download a file in one attempt; a blocked CDN falls back to npm instead of retrying."""
+    return http.get_bytes(url, retry=False)
 
 
 def from_npm(url: str) -> bytes:
+    """Read the file a jsDelivr npm URL serves from the package's npm registry tarball."""
     m = JSDELIVR.match(url)
     if not m:
         raise ValueError("not a jsDelivr npm URL")
@@ -55,14 +63,16 @@ def from_npm(url: str) -> bytes:
 
 
 def digest(data: bytes, algo: str) -> str:
+    """Base64 digest in the form SRI hashes use."""
     return base64.b64encode(hashlib.new(algo, data).digest()).decode()
 
 
 def main() -> None:
+    """Check every hash; exit non-zero on a mismatch (or, with --strict, a failed download)."""
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--strict", action="store_true", help="fail on files that can't be downloaded")
     args = parser.parse_args()
-    libs = yaml.safe_load((ROOT / "_config.yml").read_text())["third_party_libraries"]
+    libs = load_yaml(CONFIG)["third_party_libraries"]
     failures, skipped, checked = [], [], 0
     for name, lib in libs.items():
         if not isinstance(lib, dict):
@@ -81,9 +91,9 @@ def main() -> None:
             try:
                 try:
                     data = fetch(url)
-                except Exception:
+                except requests.RequestException:
                     data = from_npm(url)
-            except Exception as exc:
+            except DOWNLOAD_ERRORS as exc:
                 (failures if args.strict else skipped).append(f"{name} {kind}: could not download {url} ({exc})")
                 continue
             algo, _, value = expected.partition("-")

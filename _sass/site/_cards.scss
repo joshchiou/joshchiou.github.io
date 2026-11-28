@@ -1,0 +1,143 @@
+// Project cards on /projects/ and the card images.
+
+/*******************************************************************************
+ * Project card: consistent image cropping
+ ******************************************************************************/
+
+.project-img-wrap {
+  overflow: hidden;
+  line-height: 0;
+
+  figure {
+    margin: 0;
+    line-height: 0;
+  }
+
+  img.card-img-top {
+    height: 200px;
+    width: 100%;
+    object-fit: cover;
+    object-position: var(--img-position, center);
+    display: block;
+  }
+}
+
+// Projects page section labels were divider-colored (1.2:1).
+.projects h2.category {
+  color: var(--global-text-color-light);
+}
+
+// -----------------------------------------------------------------------------
+// Visual polish
+// -----------------------------------------------------------------------------
+// Project cards: compact title scale, muted summary, subtle hover lift.
+.projects .card {
+  border-radius: 8px;
+  overflow: hidden;
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
+
+  .card-body {
+    padding: 1rem 1.1rem 1.1rem;
+  }
+
+  .card-title {
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    margin-bottom: 0.4rem;
+  }
+
+  .card-text {
+    font-size: 0.9rem;
+    line-height: 1.5;
+    color: var(--global-text-color-light);
+  }
+}
+
+.projects a:hover .card,
+.projects a:focus-visible .card {
+  transform: translateY(-3px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projects .card {
+    transition: none;
+  }
+
+  .projects a:hover .card,
+  .projects a:focus-visible .card {
+    transform: none;
+  }
+}
+
+// Project card images are authored at 16:10; show them whole instead of a
+// fixed 200px band that crops the sides of figures and illustrations.
+.project-img-wrap img.card-img-top {
+  height: auto;
+  aspect-ratio: 16 / 10;
+}
+
+// Figure crops have white backgrounds: a hairline keeps them from bleeding into
+// light cards and sets them off from the page in dark mode.
+.projects .project-img-wrap,
+.research-theme-img,
+.publications ol.bibliography li .pub-thumb .preview {
+  border-bottom: 1px solid var(--global-divider-color);
+}
+
+// ---------------------------------------------------------------- design review, Oct 2026
+
+// Section headings: one style for page-level section labels (left-aligned, text color, bold,
+// with a rule), matching "All publications".
+.projects h2.category {
+  text-align: left;
+  color: var(--global-text-color);
+  border-bottom: 2px solid var(--global-text-color);
+  padding-bottom: 0.5rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+// "Illustration · synthetic data" tag, bottom left of a card image.
+.project-img-wrap,
+.research-theme-img-wrap {
+  position: relative;
+}
+
+.img-tag {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 2;
+  font-size: 0.66rem;
+  line-height: 1.5;
+  padding: 0 6px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.92);
+  color: #444;
+  border: 1px solid #ddd;
+}
+
+// Projects: personal cards in one row of five small cards.
+@media (min-width: 768px) {
+  .projects .projects-compact > .col {
+    flex: 0 0 20%;
+    max-width: 20%;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+}
+
+.projects .projects-compact {
+  .card-text {
+    display: none;
+  }
+
+  .card-title {
+    font-size: 0.95rem;
+  }
+}

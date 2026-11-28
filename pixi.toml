@@ -1,0 +1,74 @@
+[workspace]
+name = "joshchiou-site"
+channels = ["conda-forge"]
+platforms = ["linux-64", "osx-arm64"]
+
+# Jekyll build: Ruby for the gems in Gemfile.lock, compilers for their native extensions,
+# ImageMagick for jekyll-imagemagick, Node for PurgeCSS and Prettier (package.json).
+[feature.site.dependencies]
+ruby = "3.3.*"
+c-compiler = "*"
+cxx-compiler = "*"
+make = "*"
+pkg-config = "*"
+imagemagick = "*"
+nodejs = "22.*"
+
+[feature.site.tasks]
+build = "bundle exec jekyll build --strict_front_matter"
+serve = "bundle exec jekyll serve"
+purge = "npx purgecss -c purgecss.config.js"
+
+# Every Python script needs these two.
+[feature.py.dependencies]
+python = "3.13.*"
+pyyaml = "*"
+requests = "*"
+
+[feature.py.tasks]
+check-site = "python scripts/check_site.py"
+
+# The Python client and the Node driver (`playwright`) must be the same release; newer drivers
+# need a newer Node than the site feature's, so both are held at 1.60.
+[feature.test.dependencies]
+pytest = "*"
+playwright-python = "1.60.*"
+playwright = "1.60.*"
+
+[feature.test.tasks]
+test = "python -m pytest tests"
+
+# The deploy converts large JPGs and PNGs that have no WebP copy (scripts/prep_images.py).
+[feature.images.dependencies]
+pillow = "*"
+
+[feature.figures.dependencies]
+numpy = "*"
+matplotlib-base = "*"
+pillow = "*"
+pillow-heif = "*"
+piexif = "*"
+playwright-python = "1.60.*"
+playwright = "1.60.*"
+
+# Google Scholar scraper for update_scholar.py without SERPAPI_KEY; works off CI only (D-001).
+[feature.scholarly.dependencies]
+scholarly = "*"
+bibtexparser = "<2" # scholarly imports 1.x APIs that 2.x removed
+
+[feature.dev.dependencies]
+actionlint = "*"
+shellcheck = "*" # actionlint uses it to check run: scripts
+
+[environments]
+# Local Jekyll build and serve.
+site = ["site"]
+# Data workflows and local data scripts: update_*.py, cycling_data.py, enrich_bib.py,
+# parse_location_history.py, zenodo_deposit.py, check_site.py, check_sri.py, check_preprints.py.
+data = ["py"]
+# The build, check, and deploy job: build, every check, unit and browser tests, the CV PDF.
+ci = ["site", "py", "test", "images"]
+# Card art and image prep: render_*.py, prep_images.py.
+figures = ["py", "figures"]
+scholar-local = ["py", "scholarly"]
+dev = ["py", "test", "dev"]

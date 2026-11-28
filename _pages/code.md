@@ -4,6 +4,7 @@ permalink: /code/
 title: code
 nav: true
 nav_order: 4
+scripts: [code]
 description: >
   A slice of my public coding activity. Most production work lives in enterprise GitHub organizations
   (Pfizer, Lilly) and is not reflected here.
@@ -74,16 +75,16 @@ Selected merged pull requests to community scientific software.
 <div class="contrib-filters mb-3" id="contrib-filters">
   <div class="contrib-filter-group">
     <span class="contrib-filter-label">Type:</span>
-    <button class="contrib-filter-btn active" data-filter-type="">all</button>
+    <button class="contrib-filter-btn active" aria-pressed="true" data-filter-type="">all</button>
     {% for t in all_types %}
-      <button class="contrib-filter-btn" data-filter-type="{{ t }}">{{ t }}</button>
+      <button class="contrib-filter-btn" aria-pressed="false" data-filter-type="{{ t }}">{{ t }}</button>
     {% endfor %}
   </div>
   <div class="contrib-filter-group mt-1">
     <span class="contrib-filter-label">Language:</span>
-    <button class="contrib-filter-btn active" data-filter-lang="">all</button>
+    <button class="contrib-filter-btn active" aria-pressed="true" data-filter-lang="">all</button>
     {% for l in all_langs %}
-      <button class="contrib-filter-btn" data-filter-lang="{{ l }}">{{ l }}</button>
+      <button class="contrib-filter-btn" aria-pressed="false" data-filter-lang="{{ l }}">{{ l }}</button>
     {% endfor %}
   </div>
 </div>
@@ -145,7 +146,7 @@ Selected merged pull requests to community scientific software.
           <img src="" alt="GitHub avatar" class="github-avatar" style="display:none">
         {% endif %}
         <div>
-          <div class="github-profile-name">{{ gh.name | default: "Josh Chiou" }}</div>
+          <div class="github-profile-name">{{ site.first_name }} {{ site.last_name }}</div>
           <div class="github-profile-login">@joshchiou</div>
         </div>
       </a>
@@ -168,61 +169,3 @@ Selected merged pull requests to community scientific software.
     </div>
   </div>
 </div>
-
-<script>
-(function () {
-  var activeType = '';
-  var activeLang = '';
-
-  function applyFilters() {
-    var filtered = activeType !== '' || activeLang !== '';
-    var items = document.querySelectorAll('#contrib-list .contribution-item');
-    var headers = document.querySelectorAll('#contrib-list .contrib-year-header');
-    var anyVisible = false;
-
-    items.forEach(function (item) {
-      var typeMatch = !activeType || item.getAttribute('data-type') === activeType;
-      var langMatch = !activeLang || item.getAttribute('data-lang') === activeLang;
-      var featuredMatch = filtered || item.getAttribute('data-featured') === 'true';
-      var visible = typeMatch && langMatch && featuredMatch;
-      item.style.display = visible ? '' : 'none';
-      if (visible) anyVisible = true;
-    });
-
-    // Hide year headers when all their items are hidden
-    headers.forEach(function (header) {
-      var next = header.nextElementSibling;
-      var hasVisible = false;
-      while (next && !next.classList.contains('contrib-year-header')) {
-        if (next.style.display !== 'none') { hasVisible = true; break; }
-        next = next.nextElementSibling;
-      }
-      header.style.display = hasVisible ? '' : 'none';
-    });
-
-    var empty = document.getElementById('contrib-empty');
-    if (empty) empty.style.display = anyVisible ? 'none' : '';
-  }
-
-  document.querySelectorAll('.contrib-filter-btn[data-filter-type]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      document.querySelectorAll('.contrib-filter-btn[data-filter-type]').forEach(function (b) { b.classList.remove('active'); });
-      btn.classList.add('active');
-      activeType = btn.getAttribute('data-filter-type');
-      applyFilters();
-    });
-  });
-
-  document.querySelectorAll('.contrib-filter-btn[data-filter-lang]').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      document.querySelectorAll('.contrib-filter-btn[data-filter-lang]').forEach(function (b) { b.classList.remove('active'); });
-      btn.classList.add('active');
-      activeLang = btn.getAttribute('data-filter-lang');
-      applyFilters();
-    });
-  });
-
-  // Apply on load to show only featured items initially
-  applyFilters();
-})();
-</script>

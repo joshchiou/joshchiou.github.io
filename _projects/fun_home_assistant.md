@@ -5,6 +5,7 @@ description: Home automation setup with solar monitoring, local AI, and custom i
 img: assets/img/projects/fun/home-assistant.svg
 importance: 1
 category: fun
+scripts: [home-assistant]
 ---
 
 {% assign s = site.data.hass_stats %}
@@ -104,38 +105,3 @@ all on local hardware. <span class="text-muted" style="font-size: 0.82rem;">Tap 
 The SunPower PV integration is adapted from [ha-esunpower](https://github.com/smcneece/ha-esunpower). I contributed a fix for a memory-leak crash that happened when the PVS gateway's serial number was an IP address:
 
 - [ha-esunpower #64](https://github.com/smcneece/ha-esunpower/pull/64): fix memory leak when `pvs_serial` is an IP address
-
-<script>
-(function () {
-  function closeAll() {
-    document.querySelectorAll('.hass-chip.active').forEach(function (c) {
-      c.classList.remove('active');
-    });
-    document.querySelectorAll('.hass-node-detail.open').forEach(function (d) {
-      d.classList.remove('open');
-      d.innerHTML = '';
-    });
-  }
-
-  document.querySelectorAll('.hass-chip').forEach(function (chip) {
-    chip.addEventListener('click', function (e) {
-      e.stopPropagation();
-      var layer = chip.closest('.hass-layer');
-      var detail = layer.querySelector('.hass-node-detail');
-      var wasActive = chip.classList.contains('active');
-      closeAll();
-      if (!wasActive) {
-        chip.classList.add('active');
-        detail.innerHTML = '<strong>' + chip.dataset.title + '</strong>: ' + chip.dataset.desc;
-        detail.classList.add('open');
-      }
-    });
-  });
-
-  document.addEventListener('click', function (e) {
-    if (!e.target.closest('.hass-diagram')) {
-      closeAll();
-    }
-  });
-})();
-</script>

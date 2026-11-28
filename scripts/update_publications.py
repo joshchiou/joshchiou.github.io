@@ -1,34 +1,37 @@
 #!/usr/bin/env python3
 """Discover new publications via ORCID + Semantic Scholar, propose BibTeX PRs.
 
-Compares ORCID works against papers.bib. For new DOIs, fetches metadata from
-Semantic Scholar and generates draft BibTeX entries. Creates a PR via `gh`.
+Compares ORCID works (the `orcid_id` in _config.yml) against papers.bib. For new DOIs, fetches
+metadata from Semantic Scholar and generates draft BibTeX entries. Creates a PR via `gh` and
+starts the site checks on it.
+
+Semantic Scholar rate limits are retried with backoff; if they persist, the run fails rather than
+reporting the paper as not found. Generated keys never repeat a key already in papers.bib or
+another new entry.
 
 Usage:
-    python3 scripts/update_publications.py          # dry-run: print new entries
-    python3 scripts/update_publications.py --pr     # create a PR with new entries
+    pixi run -e data python scripts/update_publications.py          # dry-run: print new entries
+    pixi run -e data python scripts/update_publications.py --pr     # create a PR with new entries
 """
 
 import argparse
-import json
+import logging
 import re
-import subprocess
-import sys
 import time
 from pathlib import Path
 
-try:
-    import requests
-except ImportError:
-    sys.exit("requests not installed. Run: pip install requests")
+from sitelib import http
+from sitelib.bib import normalize_title, parse_bib, unique_key
+from sitelib.datafiles import profile
+from sitelib.gitpr import open_pr, open_pr_branch
+from sitelib.paths import BIB, SCRIPTS
 
-ORCID_ID = "0000-0002-4618-0647"
-ORCID_API = f"https://pub.orcid.org/v3.0/{ORCID_ID}/works"
+log = logging.getLogger(__name__)
+
 S2_API = "https://api.semanticscholar.org/graph/v1/paper"
-
-BIB_PATH = Path(__file__).resolve().parent.parent / "_bibliography" / "papers.bib"
-IGNORE_PATH = Path(__file__).resolve().parent / "publication_ignore.txt"
+IGNORE_PATH = SCRIPTS / "publication_ignore.txt"
 BRANCH_PREFIX = "auto/new-publications-"
+S2_PAUSE_SECONDS = 1  # Semantic Scholar's unauthenticated limit is about one request a second
 
 
 def load_ignored_dois(path: Path = IGNORE_PATH) -> set[str]:
@@ -43,37 +46,6 @@ def load_ignored_dois(path: Path = IGNORE_PATH) -> set[str]:
     return dois
 
 
-def open_publication_pr() -> str | None:
-    """Branch of an open publications PR, if any, so a second one isn't stacked on top of it."""
-    try:
-        out = subprocess.run(
-            ["gh", "pr", "list", "--state", "open", "--json", "headRefName", "--jq", ".[].headRefName"],
-            check=True, capture_output=True, text=True,
-        ).stdout
-    except (OSError, subprocess.CalledProcessError) as e:
-        print(f"  Could not list open PRs ({e}); continuing")
-        return None
-    return next((b for b in out.split() if b.startswith(BRANCH_PREFIX)), None)
-
-
-def extract_existing_dois(bib_path: Path) -> set[str]:
-    text = bib_path.read_text()
-    dois = set()
-    for m in re.finditer(r"doi\s*=\s*\{([^}]+)\}", text, re.IGNORECASE):
-        dois.add(m.group(1).strip().lower())
-    return dois
-
-
-def normalize_title(title: str) -> str:
-    return re.sub(r"[^a-z0-9]+", " ", title.lower()).strip()
-
-
-def extract_existing_titles(bib_path: Path) -> set[str]:
-    """Normalized titles in papers.bib, to catch the same paper under another DOI."""
-    text = bib_path.read_text()
-    return {normalize_title(m.group(1)) for m in re.finditer(r"^\s*title\s*=\s*\{(.+?)\},?\s*$", text, re.M | re.I)}
-
-
 def title_already_listed(title: str, existing_titles: set[str]) -> bool:
     """True if the title matches an existing one, or one contains the other (e.g. "Multi-INTACT: ...")."""
     t = normalize_title(title)
@@ -82,12 +54,9 @@ def title_already_listed(title: str, existing_titles: set[str]) -> bool:
     return any(t == e or (len(t) > 40 and (t in e or e in t)) for e in existing_titles)
 
 
-def fetch_orcid_works() -> list[dict]:
-    headers = {"Accept": "application/json"}
-    resp = requests.get(ORCID_API, headers=headers, timeout=30)
-    resp.raise_for_status()
-    data = resp.json()
-
+def fetch_orcid_works(orcid_id: str) -> list[dict]:
+    """Return ORCID works that have a DOI, as dicts of `doi`, `title`, `year`, and `journal`."""
+    data = http.get_json(f"https://pub.orcid.org/v3.0/{orcid_id}/works", headers={"Accept": "application/json"})
     works = []
     for group in data.get("group", []):
         summaries = group.get("work-summary", [])
@@ -95,149 +64,124 @@ def fetch_orcid_works() -> list[dict]:
             continue
         summary = summaries[0]
         title = summary.get("title", {}).get("title", {}).get("value", "")
-        year = summary.get("publication-date", {}).get("year", {}).get("value", "")
-        journal = summary.get("journal-title", {}).get("value", "") if summary.get("journal-title") else ""
-
-        doi = None
-        for eid in summary.get("external-ids", {}).get("external-id", []):
-            if eid.get("external-id-type") == "doi":
-                doi = eid.get("external-id-value", "").strip()
-                break
-
+        year = (summary.get("publication-date") or {}).get("year", {}).get("value", "")
+        journal = (summary.get("journal-title") or {}).get("value", "")
+        doi = next(
+            (e.get("external-id-value", "").strip() for e in summary.get("external-ids", {}).get("external-id", [])
+             if e.get("external-id-type") == "doi"),
+            None,
+        )
         if doi:
             works.append({"doi": doi.lower(), "title": title, "year": year, "journal": journal})
-
     return works
 
 
 def fetch_s2_metadata(doi: str) -> dict | None:
-    url = f"{S2_API}/DOI:{doi}?fields=title,authors,venue,year,externalIds,abstract"
-    try:
-        resp = requests.get(url, timeout=15)
-        if resp.status_code == 404:
-            return None
-        resp.raise_for_status()
-        return resp.json()
-    except Exception as e:
-        print(f"  S2 lookup failed for {doi}: {e}")
-        return None
+    """Return Semantic Scholar's record for a DOI, or None if it has none (404).
+
+    Raises:
+        requests.RequestException: On any other failure, including a rate limit that outlasts
+            the retries.
+    """
+    return http.get_json(f"{S2_API}/DOI:{doi}", params={"fields": "title,authors,venue,year,externalIds,abstract"},
+                         timeout=15, missing_ok=True)
 
 
-def make_bib_key(authors: list[dict], year: str, title: str) -> str:
+def make_bib_key(authors: list[dict], year: str, title: str, taken: set[str]) -> str:
+    """Return `<last name><year><first title word>`, suffixed if needed so it isn't in `taken`."""
     last = "unknown"
     if authors:
-        name = authors[0].get("name", "")
-        parts = name.split()
+        parts = authors[0].get("name", "").split()
         if parts:
             last = re.sub(r"[^a-z]", "", parts[-1].lower())
     first_word = re.sub(r"[^a-z]", "", title.split()[0].lower()) if title else "untitled"
-    return f"{last}{year}{first_word}"
+    return unique_key(f"{last}{year}{first_word}", taken)
 
 
 def format_bibtex(key: str, meta: dict, doi: str) -> str:
+    """Return a draft `@article` entry for review."""
     authors = " and ".join(a.get("name", "") for a in meta.get("authors", []))
-    title = meta.get("title", "")
-    venue = meta.get("venue", "")
-    year = str(meta.get("year", ""))
-
-    lines = [
-        f"@article{{{key},",
-        f"  author = {{{authors}}},",
-        f"  title = {{{title}}},",
-    ]
-    if venue:
-        lines.append(f"  journal = {{{venue}}},")
-    if year:
-        lines.append(f"  year = {{{year}}},")
-    lines.append(f"  doi = {{{doi}}},")
-    lines.append(f"  selected = {{false}}")
-    lines.append("}")
+    lines = [f"@article{{{key},", f"  author = {{{authors}}},", f"  title = {{{meta.get('title', '')}}},"]
+    if meta.get("venue"):
+        lines.append(f"  journal = {{{meta['venue']}}},")
+    if meta.get("year"):
+        lines.append(f"  year = {{{meta['year']}}},")
+    lines += [f"  doi = {{{doi}}},", "  selected = {false}", "}"]
     return "\n".join(lines)
 
 
-def main():
-    parser = argparse.ArgumentParser()
+def new_works(works: list[dict], entries: list[dict], ignored: set[str]) -> list[dict]:
+    """Works whose DOI and title are not already in papers.bib or the ignore list."""
+    dois = {e["doi"].lower() for e in entries if e.get("doi")}
+    titles = {normalize_title(e["title"]) for e in entries if e.get("title")}
+    return [w for w in works if w["doi"] not in dois and w["doi"] not in ignored
+            and not title_already_listed(w.get("title", ""), titles)]
+
+
+def draft_entries(works: list[dict], taken: set[str]) -> list[dict]:
+    """Look each work up on Semantic Scholar and draft its entry; works it doesn't know are skipped."""
+    drafts = []
+    for work in works:
+        time.sleep(S2_PAUSE_SECONDS)
+        meta = fetch_s2_metadata(work["doi"])
+        if meta is None:
+            log.info("  %s: not on Semantic Scholar; skipped", work["doi"])
+            continue
+        title = meta.get("title") or work["title"]
+        key = make_bib_key(meta.get("authors", []), str(meta.get("year") or work["year"]), title, taken)
+        taken.add(key)
+        drafts.append({"key": key, "title": title, "bib": format_bibtex(key, meta, work["doi"])})
+        log.info("  %s -> %s: %s", work["doi"], key, title[:60])
+    return drafts
+
+
+def main() -> None:
+    """Find new works and print them, or with --pr append them to papers.bib and open a PR."""
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--pr", action="store_true", help="Create a PR with new entries")
     args = parser.parse_args()
 
-    print(f"Fetching ORCID works for {ORCID_ID}...")
-    orcid_works = fetch_orcid_works()
-    print(f"  Found {len(orcid_works)} works on ORCID")
-
-    existing_dois = extract_existing_dois(BIB_PATH)
-    print(f"  {len(existing_dois)} DOIs already in papers.bib")
-
-    ignored_dois = load_ignored_dois()
-    print(f"  {len(ignored_dois)} DOIs on the ignore list ({IGNORE_PATH.name})")
-
-    existing_titles = extract_existing_titles(BIB_PATH)
-    new_works = [
-        w for w in orcid_works
-        if w["doi"] not in existing_dois
-        and w["doi"] not in ignored_dois
-        and not title_already_listed(w.get("title", ""), existing_titles)
-    ]
-    print(f"  {len(new_works)} new works to process (not in papers.bib or the ignore list)")
-
-    if not new_works:
-        print("No new publications found.")
+    orcid_id = profile().orcid
+    works = fetch_orcid_works(orcid_id)
+    entries = parse_bib(BIB)
+    ignored = load_ignored_dois()
+    todo = new_works(works, entries, ignored)
+    log.info("ORCID %s: %d works; %d entries in papers.bib; %d DOIs ignored; %d new",
+             orcid_id, len(works), len(entries), len(ignored), len(todo))
+    if not todo:
+        log.info("No new publications found.")
         return
 
-    new_entries = []
-    for work in new_works:
-        print(f"\n  Processing: {work['doi']}")
-        time.sleep(1)
-        meta = fetch_s2_metadata(work["doi"])
-        if meta is None:
-            print(f"    Skipped (not found on Semantic Scholar)")
-            continue
-
-        key = make_bib_key(meta.get("authors", []), str(meta.get("year", work["year"])), meta.get("title", work["title"]))
-        bib = format_bibtex(key, meta, work["doi"])
-        new_entries.append({"key": key, "title": meta.get("title", work["title"]), "bib": bib})
-        print(f"    → {key}: {meta.get('title', '')[:60]}")
-
-    if not new_entries:
-        print("\nNo new entries could be generated (all skipped).")
+    drafts = draft_entries(todo, {e["key"] for e in entries})
+    if not drafts:
+        log.info("No new entries could be generated (all skipped).")
         return
-
-    print(f"\n{len(new_entries)} new BibTeX entries generated.")
 
     if not args.pr:
-        print("\nDry run — entries not written. Use --pr to create a PR.")
-        for entry in new_entries:
-            print(f"\n{entry['bib']}")
+        log.info("Dry run; entries not written. Use --pr to create a PR.")
+        for d in drafts:
+            print(f"\n{d['bib']}")
         return
 
-    pending = open_publication_pr()
+    pending = open_pr_branch(BRANCH_PREFIX)
     if pending:
-        print(f"\nPR from {pending} is still open; review it first. Not opening another.")
+        log.info("PR from %s is still open; review it first. Not opening another.", pending)
         return
 
-    bib_text = BIB_PATH.read_text()
-    additions = "\n\n".join(e["bib"] for e in new_entries)
-    BIB_PATH.write_text(bib_text.rstrip() + "\n\n" + additions + "\n")
-    print(f"Appended {len(new_entries)} entries to {BIB_PATH}")
-
-    branch = f"{BRANCH_PREFIX}{int(time.time())}"
-    subprocess.run(["git", "checkout", "-b", branch], check=True)
-    subprocess.run(["git", "add", str(BIB_PATH)], check=True)
-
-    titles = "\n".join(f"- {e['title']}" for e in new_entries)
-    msg = f"feat: add {len(new_entries)} new publication(s) from ORCID\n\n{titles}"
-    subprocess.run(["git", "commit", "-m", msg], check=True)
-    subprocess.run(["git", "push", "-u", "origin", branch], check=True)
-
-    body = f"## New publications discovered via ORCID\n\n{titles}\n\nReview the BibTeX entries and add `selected`, `cv_order`, `altmetric`, and `preview` fields as needed. To reject an entry (a preprint of a listed paper, a dataset), close this PR and add its DOI to `scripts/publication_ignore.txt`."
-    subprocess.run([
-        "gh", "pr", "create",
-        "--title", f"Add {len(new_entries)} new publication(s)",
-        "--body", body,
-        "--base", "master",
-    ], check=True)
-
-    print(f"\nPR created on branch {branch}")
+    BIB.write_text(BIB.read_text().rstrip() + "\n\n" + "\n\n".join(d["bib"] for d in drafts) + "\n")
+    titles = "\n".join(f"- {d['title']}" for d in drafts)
+    open_pr(
+        BRANCH_PREFIX,
+        [BIB],
+        f"feat: add {len(drafts)} new publication(s) from ORCID\n\n{titles}",
+        f"Add {len(drafts)} new publication(s)",
+        f"## New publications discovered via ORCID\n\n{titles}\n\nReview the BibTeX entries and add "
+        "`selected`, `cv_order`, `altmetric`, and `preview` fields as needed. To reject an entry (a "
+        "preprint of a listed paper, a dataset), close this PR and add its DOI to "
+        "`scripts/publication_ignore.txt`.",
+    )
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     main()

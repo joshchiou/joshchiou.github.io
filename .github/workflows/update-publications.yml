@@ -1,9 +1,15 @@
 name: Discover New Publications
 
+# Opens a PR with ORCID works missing from papers.bib, then starts the build-and-check workflow on
+# its branch (PRs opened with GITHUB_TOKEN start no pull_request runs).
+
 on:
   schedule:
     - cron: "17 9 * * 4" # Every Thursday 09:17 UTC
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   discover-publications:
@@ -11,18 +17,18 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-
+      actions: write # to dispatch deploy.yml on the PR branch
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - name: Set up pixi environment
+        uses: prefix-dev/setup-pixi@v0.11.3
         with:
-          python-version: "3.13"
-
-      - name: Install dependencies
-        run: pip install requests
+          pixi-version: v0.84.2
+          environments: data
+          activate-environment: data
+          locked: true
 
       - name: Configure git
         run: |
@@ -31,6 +37,5 @@ jobs:
 
       - name: Discover and propose new publications
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/update_publications.py --pr

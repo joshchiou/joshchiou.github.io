@@ -2,7 +2,7 @@
   <!-- Nav Bar -->
   <nav
     id="navbar"
-    class="navbar navbar-light navbar-expand-sm {% if site.navbar_fixed %}fixed-top{% else %}sticky-top{% endif %}"
+    class="navbar navbar-light navbar-expand-md {% if site.navbar_fixed %}fixed-top{% else %}sticky-top{% endif %}"
     role="navigation"
     aria-label="Main"
   >
@@ -116,8 +116,11 @@
           {% if site.search_enabled %}
             <!-- Search -->
             <li class="nav-item">
-              <button id="search-toggle" title="Search" onclick="openSearchModal()">
-                <span class="nav-link">ctrl k <i class="ti ti-search"></i></span>
+              {% comment %} The phone menu (below 768px) says "search"; wider screens show the shortcut. {% endcomment %}
+              <button id="search-toggle" title="Search" aria-label="Search" aria-keyshortcuts="Control+K Meta+K">
+                <span class="nav-link"
+                  ><span class="search-key d-none d-md-inline">ctrl k</span><span class="d-md-none">search</span> <i class="ti ti-search"></i
+                ></span>
               </button>
             </li>
           {% endif %}

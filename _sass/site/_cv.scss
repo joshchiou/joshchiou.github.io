@@ -1,0 +1,49 @@
+// CV page (screen); print rules are in print.
+
+// CV timeline education year: #e67e22 is 2.8:1 on white.
+.timeline-year--edu {
+  color: #a85400;
+
+  html[data-theme="dark"] & {
+    color: #f0a050;
+  }
+}
+
+// CV print header: hidden on screen, shown in print / generated PDF
+.cv-print-header {
+  display: none;
+}
+
+// CV: first four skills per area; the rest open with the button (always shown in print).
+.skill-chips-container:not(.is-expanded) .skill-chip--more {
+  display: none;
+}
+
+.skill-chips-toggle {
+  font: inherit;
+  font-size: 0.8rem;
+  margin-top: 0.75rem;
+  background: none;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 4px;
+  padding: 2px 10px;
+  color: var(--global-theme-color);
+  cursor: pointer;
+}
+
+button.timeline-roles-chip {
+  font-family: inherit;
+  line-height: inherit;
+}
+
+// Award organization tags stay on one line, but a long one (a full network name) wraps inside its
+// tag on a phone instead of pushing the page sideways at 320px.
+span.cv-award-org {
+  white-space: normal;
+  max-width: 100%;
+}
+
+// CV section titles are h2 (so levels don't skip) but keep the light weight the old h3 had.
+h2.card-title.h3 {
+  font-weight: 300;
+}

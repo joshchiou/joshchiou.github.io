@@ -1,15 +1,23 @@
-<div class="skill-chips-container">
+{% assign skill_total = 0 %}
+{% for section in entry.contents %}
+  {% assign skill_total = skill_total | plus: section.items.size %}
+{% endfor %}
+<div class="skill-chips-container" id="skill-chips">
   {% for section in entry.contents %}
     <div class="skill-chips-section">
-      <h5 class="skill-chips-heading">
-        {% if section.icon %}<i class="{{ section.icon }} skill-chips-icon"></i>{% endif %}
+      <h3 class="skill-chips-heading" data-toc-skip>
+        {% if section.icon %}<i class="{{ section.icon }} skill-chips-icon" aria-hidden="true"></i>{% endif %}
         {{ section.title }}
-      </h5>
+      </h3>
       <div class="skill-chips-list">
+        {% comment %} The first four of each area show; the list order in _data/cv.yml sets which. {% endcomment %}
         {% for chip in section.items %}
-          <span class="skill-chip">{{ chip }}</span>
+          <span class="skill-chip{% if forloop.index > 4 %} skill-chip--more{% endif %}">{{ chip }}</span>
         {% endfor %}
       </div>
     </div>
   {% endfor %}
 </div>
+<button type="button" class="skill-chips-toggle" aria-expanded="false" aria-controls="skill-chips" data-total="{{ skill_total }}">
+  Show all {{ skill_total }} skills
+</button>

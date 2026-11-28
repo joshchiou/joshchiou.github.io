@@ -9,7 +9,10 @@
           <div class="talk-title">
             <a href="{{ item.url }}" target="_blank" rel="noopener noreferrer">{{ item.title }}</a>
           </div>
-          <div class="talk-meta">{{ item.outlet }}</div>
+          <div class="talk-meta">
+            {{ item.outlet -}}
+            {%- if item.note %} · {{ item.note }}{% endif %}
+          </div>
         </div>
       </li>
     {% endfor %}

@@ -1,0 +1,384 @@
+// Travel page: map, legend, country bars, gallery.
+
+/*******************************************************************************
+ * Travel page
+ ******************************************************************************/
+
+.travel-stats {
+  display: flex;
+  justify-content: center;
+  gap: 2.5rem;
+}
+
+.travel-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.travel-stat-val {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--global-theme-color);
+  line-height: 1.2;
+}
+
+.travel-stat-label {
+  font-size: 0.72rem;
+  color: var(--global-text-color-light);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 2px;
+}
+
+.travel-gallery-placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 2.5rem 1rem;
+  border: 2px dashed var(--global-divider-color);
+  border-radius: 8px;
+  color: var(--global-text-color-light);
+
+  p {
+    margin: 0;
+    font-size: 0.85rem;
+  }
+}
+
+// ── Travel map (D3 SVG) ───────────────────────────────────────────────────────
+
+.travel-map-wrap {
+  position: relative;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--global-bg-color);
+}
+
+.travel-map-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+
+  path {
+    transition:
+      fill 0.25s ease,
+      stroke 0.25s ease;
+
+    &.country-visited {
+      cursor: pointer;
+      &:hover {
+        filter: brightness(1.14);
+      }
+    }
+
+    &.country-unvisited {
+      pointer-events: none;
+    }
+  }
+
+  circle.city-dot {
+    transition:
+      fill 0.25s ease,
+      stroke 0.25s ease;
+    pointer-events: none;
+  }
+}
+
+.travel-map-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--global-card-bg-color);
+  border: 1px solid var(--global-divider-color);
+  border-radius: 6px;
+  padding: 0.4rem 0.65rem;
+  font-size: 0.82rem;
+  color: var(--global-text-color);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
+  max-width: 240px;
+  line-height: 1.45;
+  opacity: 0;
+  transition: opacity 0.12s ease;
+  z-index: 10;
+
+  &.visible {
+    opacity: 1;
+  }
+
+  .tt-cities {
+    color: var(--global-text-color-light);
+    font-size: 0.76rem;
+  }
+}
+
+// ── Map legend ────────────────────────────────────────────────────────────────
+
+.travel-map-legend {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  font-size: 0.78rem;
+  color: var(--global-text-color-light);
+}
+
+.travel-legend-swatch {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  vertical-align: middle;
+  margin-right: 0.3rem;
+  flex-shrink: 0;
+}
+
+.travel-legend-city {
+  border-radius: 50%;
+  background: #c0392b;
+  width: 10px;
+  height: 10px;
+}
+
+html[data-theme="dark"] .travel-legend-city {
+  background: #f97583;
+}
+
+.travel-legend-label {
+  margin-right: 0.6rem;
+}
+
+// ── Map controls ──────────────────────────────────────────────────────────────
+
+.travel-map-reset-btn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background: var(--global-bg-color);
+  border: 1px solid var(--global-divider-color);
+  border-radius: 4px;
+  padding: 5px 9px;
+  font-size: 0.72rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--global-text-color-light);
+  z-index: 5;
+  transition:
+    background 0.15s,
+    color 0.15s;
+
+  &:hover {
+    background: var(--global-code-bg-color);
+    color: var(--global-text-color);
+  }
+}
+
+.travel-map-hint {
+  font-size: 0.7rem;
+  color: var(--global-text-color-light);
+  text-align: center;
+  margin: 0.3rem 0 0.8rem;
+}
+
+// ── Countries & Cities bar chart ──────────────────────────────────────────────
+
+.travel-bars-wrap {
+  border: 1px solid var(--global-divider-color);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.travel-bar-row {
+  border-bottom: 1px solid var(--global-divider-color);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.travel-bar-header {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+  background: var(--global-bg-color);
+  transition: background 0.1s;
+  user-select: none;
+
+  &:hover {
+    background: var(--global-code-bg-color);
+  }
+}
+
+.travel-bar-flag {
+  font-size: 1.3rem;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.travel-bar-name {
+  flex: 0 0 170px;
+  font-size: 0.88rem;
+  font-weight: 500;
+  color: var(--global-text-color);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+
+  @media (max-width: 480px) {
+    flex: 0 0 90px;
+    font-size: 0.78rem;
+  }
+}
+
+.travel-bar-track {
+  flex: 1;
+  height: 26px;
+  background: var(--global-divider-color);
+  border-radius: 4px;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.travel-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-right: 8px;
+  min-width: 30px;
+}
+
+.travel-bar-count {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.travel-bar-chevron {
+  flex-shrink: 0;
+  font-size: 0.78rem;
+  color: var(--global-text-color-light);
+  width: 16px;
+  text-align: center;
+  transition: transform 0.18s;
+}
+
+.travel-bar-row.open .travel-bar-chevron {
+  transform: rotate(180deg);
+}
+
+.travel-bar-body {
+  padding: 0.6rem 1rem 0.8rem;
+  background: var(--global-code-bg-color);
+  border-top: 1px solid var(--global-divider-color);
+}
+
+.travel-city-pill--empty {
+  opacity: 0.5;
+}
+
+.travel-city-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.travel-city-pill {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 999px;
+  font-size: 0.78rem;
+  color: var(--global-text-color);
+  background: var(--global-bg-color);
+}
+
+.travel-map-reset-btn {
+  min-width: 32px;
+  min-height: 32px;
+}
+
+// Travel map: one legend swatch per continent, matching the map colors in travel.js.
+.travel-legend-north-america {
+  background: #4575b4;
+}
+
+.travel-legend-europe {
+  background: #e67e22;
+}
+
+.travel-legend-asia {
+  background: #27ae60;
+}
+
+html[data-theme="dark"] {
+  .travel-legend-north-america {
+    background: #58a6ff;
+  }
+
+  .travel-legend-europe {
+    background: #f5a623;
+  }
+
+  .travel-legend-asia {
+    background: #4ade80;
+  }
+}
+
+.travel-hint-touch {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .travel-hint-pointer {
+    display: none;
+  }
+
+  .travel-hint-touch {
+    display: inline;
+  }
+}
+
+// Travel map: reserve the map's shape and say it's loading until the GeoJSON arrives
+// (assets/js/pages/travel.js removes the message).
+.travel-map-wrap {
+  aspect-ratio: 960 / 500;
+}
+
+.travel-map-loading {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--global-text-color-light);
+  pointer-events: none;
+}
+
+// Map hints: each phrase stays whole and the dot ends a line instead of starting the next one.
+.travel-map-hint .travel-hint-pointer > span,
+.travel-map-hint .travel-hint-touch > span {
+  white-space: nowrap;
+
+  &:not(:last-child)::after {
+    content: "\00a0\00a0·";
+    margin-right: 0.35em;
+  }
+}
+
+.travel-map-legend {
+  flex-wrap: wrap;
+  row-gap: 0.3rem;
+}
+
+.travel-bar-header:focus-visible {
+  outline: 2px solid var(--global-theme-color);
+  outline-offset: 2px;
+}

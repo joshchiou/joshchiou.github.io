@@ -51,6 +51,7 @@ let applyTheme = () => {
   }
 
   document.documentElement.setAttribute("data-theme", theme);
+  labelThemeToggle(theme);
 
   // Add class to tables.
   let tables = document.getElementsByTagName("table");
@@ -84,6 +85,8 @@ let applyTheme = () => {
 };
 
 let setHighlight = (theme) => {
+  // The code-highlighting stylesheets are only on pages with code blocks (head.liquid).
+  if (!document.getElementById("highlight_theme_light")) return;
   if (theme == "dark") {
     document.getElementById("highlight_theme_light").media = "none";
     document.getElementById("highlight_theme_dark").media = "";
@@ -208,6 +211,15 @@ let transTheme = () => {
   window.requestAnimationFrame(() => {
     window.requestAnimationFrame(() => root.classList.remove("theme-switching"));
   });
+};
+
+// Screen readers hear which theme is on; the visible tooltip (title) stays "Change theme".
+let labelThemeToggle = (theme) => {
+  const toggle = document.getElementById("light-toggle");
+  if (!toggle) return;
+  const setting = determineThemeSetting();
+  const current = setting == "system" ? "system (" + theme + ")" : setting;
+  toggle.setAttribute("aria-label", "Change theme, now " + current);
 };
 
 // Determine the expected state of the theme toggle, which can be "dark", "light", or

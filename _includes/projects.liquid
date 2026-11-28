@@ -16,6 +16,9 @@
             alt=""
             class="card-img-top"
           %}
+          {% if project.img_tag -%}
+            <span class="img-tag">{{ project.img_tag }}</span>
+          {%- endif %}
         </div>
       {% endif %}
       <div class="card-body">

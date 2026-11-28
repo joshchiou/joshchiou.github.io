@@ -3,11 +3,12 @@
 # side by side on white; img_credit names the sources and shows as the image's tooltip.
 - title: Clinical trial proteomics
   description: >-
-    Measuring thousands of blood proteins in obesity trials to learn how drugs like
-    tirzepatide and semaglutide work, beyond the weight they take off.
+    Measuring thousands of blood proteins in obesity trials to identify the effects of
+    tirzepatide and semaglutide that are independent of weight loss.
   url: /projects/work_lilly_proteomics/
   img: assets/img/research_themes/clinical-trial-proteomics.webp
-  img_credit: Illustration with synthetic data; it shows no study results.
+  img_credit: Illustration with synthetic data
+  img_tag: Illustration · synthetic data
 
 - title: Population proteomics and genetics
   description: >-

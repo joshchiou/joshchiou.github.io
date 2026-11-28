@@ -6,9 +6,8 @@ img: assets/img/projects/fun/cycling-acadia.webp
 og_image: /assets/img/projects/og/cycling-acadia.jpg
 importance: 2
 category: fun
-map: true
-chart:
-  echarts: true
+libs: [echarts]
+scripts: [cycling]
 ---
 
 {% assign stats = site.data.cycling_stats %}
@@ -24,15 +23,15 @@ chart:
 
 <div class="row mb-2 text-center">
   <div class="col-4">
-    <h3 class="mb-0">{{ stats.total_rides }}</h3>
+    <div class="h3 mb-0">{{ stats.total_rides }}</div>
     <small class="text-muted">rides</small>
   </div>
   <div class="col-4">
-    <h3 class="mb-0">{% include commas.liquid n=total_miles %}</h3>
+    <div class="h3 mb-0">{% include commas.liquid n=total_miles %}</div>
     <small class="text-muted">miles</small>
   </div>
   <div class="col-4">
-    <h3 class="mb-0">{{ total_ft | divided_by: 1000 }}k</h3>
+    <div class="h3 mb-0">{{ total_ft | divided_by: 1000 }}k</div>
     <small class="text-muted">ft climbed</small>
   </div>
 </div>
@@ -51,9 +50,9 @@ chart:
 </div>
 
 <div class="chart-toggle chart-view-tabs mb-2">
-  <button class="chart-toggle-btn chart-view-btn active" data-view="calendar">Calendar</button>
-  <button class="chart-toggle-btn chart-view-btn" data-view="monthly">Monthly</button>
-  <button class="chart-toggle-btn chart-view-btn" data-view="cumulative">Cumulative</button>
+  <button class="chart-toggle-btn chart-view-btn active" aria-pressed="true" data-view="calendar">Calendar</button>
+  <button class="chart-toggle-btn chart-view-btn" aria-pressed="false" data-view="monthly">Monthly</button>
+  <button class="chart-toggle-btn chart-view-btn" aria-pressed="false" data-view="cumulative">Cumulative</button>
 </div>
 
 <div id="cycling-calendar" class="cycling-chart-pane"></div>
@@ -63,7 +62,7 @@ chart:
 <p class="text-muted mt-1 mb-2"><small id="chart-caption">Each cell is one day; color shows miles ridden.</small></p>
 
 <a href="https://strava.app.link/gjWmumzIT2b" class="strava-link" target="_blank" rel="noopener">
-  <i class="fa-brands fa-strava"></i> View on Strava
+  <i class="fa-brands fa-strava" aria-hidden="true"></i> Rides through June 2026 on Strava
 </a>
 
 <h2 class="page-chapter">Highlights</h2>
@@ -141,12 +140,12 @@ chart:
   </div>
 </div>
 
+{% comment %} Data for assets/js/pages/cycling.js, written at build time. {% endcomment %}
 <script>
 window._cyclingData = {
   monthly: {{ site.data.cycling_stats.monthly | jsonify }},
   calendar: {{ site.data.cycling_calendar | jsonify }}
 };
 </script>
-<script src="{{ '/assets/js/cycling.js' | relative_url }}"></script>
 
 <p class="text-muted text-right mt-4 mb-0" style="font-size: 0.75rem;">Rides through June 2026 from Strava, since then from Apple Health · last ride {{ stats.last_ride | date: "%b %-d, %Y" | default: "n/a" }}</p>

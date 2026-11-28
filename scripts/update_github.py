@@ -2,56 +2,50 @@
 """Fetch GitHub profile and repo stats, write _data/github_stats.json.
 
 Uses GITHUB_TOKEN if available (5,000 req/hr), falls back to
-unauthenticated (60 req/hr).
+unauthenticated (60 req/hr). The user is `github_username` in _config.yml; the featured repos
+are the `github_repos` in _data/repositories.yml.
+
+Any failed request, including a featured repo that no longer exists or is private, stops the run
+with a non-zero exit and leaves the file unchanged (D-002): a red run means stale numbers.
 
 Usage:
-    python3 scripts/update_github.py
-    GITHUB_TOKEN=ghp_... python3 scripts/update_github.py
+    pixi run -e data python scripts/update_github.py
+    GITHUB_TOKEN=... pixi run -e data python scripts/update_github.py
 """
 
-import json
+import argparse
+import logging
 import os
-import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-try:
-    import requests
-except ImportError:
-    sys.exit("requests not installed. Run: pip install requests")
+from sitelib import http
+from sitelib.datafiles import load_yaml, profile, write_json
+from sitelib.paths import DATA
 
-GITHUB_USER = "joshchiou"
+log = logging.getLogger(__name__)
+
 API_BASE = "https://api.github.com"
-REPO_ROOT = Path(__file__).parent.parent
-REPOS_PATH = REPO_ROOT / "_data" / "repositories.yml"
-OUT_PATH = REPO_ROOT / "_data" / "github_stats.json"
+REPOS_PATH = DATA / "repositories.yml"
+OUT_PATH = DATA / "github_stats.json"
+PAGE_SIZE = 100
 # A repo card lists every language with at least this share of the repo's code, up to MAX_LANGUAGES.
 MIN_LANGUAGE_SHARE = 0.05
 MAX_LANGUAGES = 3
 
 
-def get_headers() -> dict:
+def get_headers() -> dict[str, str]:
+    """Return API headers, authenticated when GITHUB_TOKEN is set."""
     headers = {"Accept": "application/vnd.github+json"}
     token = os.environ.get("GITHUB_TOKEN")
     if token:
         headers["Authorization"] = f"Bearer {token}"
-        print("Using authenticated requests")
     else:
-        print("WARNING: No GITHUB_TOKEN — using unauthenticated (60 req/hr limit)")
+        log.warning("No GITHUB_TOKEN; using unauthenticated requests (60 per hour)")
     return headers
 
 
-def fetch_json(url: str, headers: dict) -> dict | list | None:
-    try:
-        resp = requests.get(url, headers=headers, timeout=30)
-        resp.raise_for_status()
-        return resp.json()
-    except Exception as e:
-        print(f"  Failed: {url} — {e}")
-        return None
-
-
-def main_languages(byte_counts: dict | None) -> list[str]:
+def main_languages(byte_counts: dict[str, int] | None) -> list[str]:
     """Languages from GitHub's /languages breakdown (bytes per language), largest first."""
     if not byte_counts:
         return []
@@ -60,74 +54,62 @@ def main_languages(byte_counts: dict | None) -> list[str]:
     return [name for name, n in ranked if n / total >= MIN_LANGUAGE_SHARE][:MAX_LANGUAGES]
 
 
-def get_featured_repos() -> list[str]:
-    """Read featured repo slugs from _data/repositories.yml."""
-    try:
-        import yaml
-    except ImportError:
-        sys.exit("PyYAML not installed. Run: pip install pyyaml")
-    data = yaml.safe_load(REPOS_PATH.read_text())
-    return [r["repo"] for r in data.get("github_repos", [])]
+def featured_repos(path: Path = REPOS_PATH) -> list[str]:
+    """Return the featured repo slugs (`owner/name`) from _data/repositories.yml."""
+    return [r["repo"] for r in load_yaml(path).get("github_repos", [])]
 
 
-def main():
-    headers = get_headers()
-
-    print(f"Fetching profile for {GITHUB_USER}...")
-    profile = fetch_json(f"{API_BASE}/users/{GITHUB_USER}", headers)
-    if not profile:
-        sys.exit("Failed to fetch GitHub profile")
-
-    print("Fetching all repos for star count...")
-    all_repos = []
+def all_repos(user: str, headers: dict[str, str]) -> list[dict]:
+    """Return every public repo of `user`, following pagination."""
+    repos: list[dict] = []
     page = 1
     while True:
-        batch = fetch_json(
-            f"{API_BASE}/users/{GITHUB_USER}/repos?per_page=100&page={page}",
-            headers,
-        )
-        if not batch:
-            break
-        all_repos.extend(batch)
-        if len(batch) < 100:
-            break
+        batch = http.get_json(f"{API_BASE}/users/{user}/repos", params={"per_page": str(PAGE_SIZE), "page": str(page)}, headers=headers)
+        repos.extend(batch)
+        if len(batch) < PAGE_SIZE:
+            return repos
         page += 1
 
-    total_stars = sum(r.get("stargazers_count", 0) for r in all_repos)
-    print(f"  {len(all_repos)} repos, {total_stars} total stars")
 
-    featured = get_featured_repos()
-    print(f"Fetching metadata for {len(featured)} featured repos...")
-    repos = {}
+def collect(user: str, featured: list[str], headers: dict[str, str]) -> dict:
+    """Fetch everything github_stats.json holds; raises on the first failed request."""
+    profile_data = http.get_json(f"{API_BASE}/users/{user}", headers=headers)
+    repos = all_repos(user, headers)
+    total_stars = sum(r.get("stargazers_count", 0) for r in repos)
+    log.info("%s: %d repos, %d stars", user, len(repos), total_stars)
+
+    cards = {}
     for slug in featured:
-        data = fetch_json(f"{API_BASE}/repos/{slug}", headers)
-        if not data:
-            print(f"  WARNING: {slug} could not be fetched (private, renamed, or deleted?); its card shows no stats")
-            continue
-        languages = main_languages(fetch_json(f"{API_BASE}/repos/{slug}/languages", headers))
-        repos[slug] = {
+        data = http.get_json(f"{API_BASE}/repos/{slug}", headers=headers)
+        languages = main_languages(http.get_json(f"{API_BASE}/repos/{slug}/languages", headers=headers))
+        cards[slug] = {
             "language": data.get("language"),
             "languages": languages or ([data["language"]] if data.get("language") else []),
             "stars": data.get("stargazers_count", 0),
             "forks": data.get("forks_count", 0),
             "description": data.get("description", ""),
         }
-        print(f"  {slug}: {', '.join(repos[slug]['languages']) or 'no languages'}, "
-              f"{repos[slug]['stars']} stars, {repos[slug]['forks']} forks")
+        log.info("  %s: %s, %d stars, %d forks", slug, ", ".join(cards[slug]["languages"]) or "no languages",
+                 cards[slug]["stars"], cards[slug]["forks"])
 
-    stats = {
-        "avatar_url": profile.get("avatar_url", ""),
-        "name": profile.get("name", GITHUB_USER),
-        "public_repos": profile.get("public_repos", 0),
-        "followers": profile.get("followers", 0),
+    return {
+        "avatar_url": profile_data.get("avatar_url", ""),
+        "name": profile_data.get("name", user),
+        "public_repos": profile_data.get("public_repos", 0),
+        "followers": profile_data.get("followers", 0),
         "total_stars": total_stars,
-        "repos": repos,
+        "repos": cards,
         "updated_at": datetime.now(timezone.utc).isoformat(),
     }
 
-    OUT_PATH.write_text(json.dumps(stats, indent=2) + "\n")
-    print(f"\nWrote {OUT_PATH}")
+
+def main() -> None:
+    """Fetch the stats and write them only if every request succeeded."""
+    argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args()
+    stats = collect(profile().github, featured_repos(), get_headers())
+    write_json(OUT_PATH, stats)
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     main()

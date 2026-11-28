@@ -1,0 +1,5 @@
+---
+---
+{%- comment -%} One paper in the Ctrl+K search index (assets/js/search-data.js). {%- endcomment -%}
+{"key": {{ entry.key | jsonify }}, "title": {{ entry.title | strip_html | strip | escape | jsonify }}, "venue":
+{{ entry.journal | default: entry.booktitle | default: entry.publisher | append: ' ' | append: entry.year | strip | strip_html | escape | jsonify }}},

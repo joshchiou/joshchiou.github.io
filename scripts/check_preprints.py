@@ -6,28 +6,26 @@ journal version exists, the bib entry should be replaced by it, or the paper is 
 counted, twice. This asks the bioRxiv/medRxiv API for each preprint's published DOI and fails if
 one has been published. It also fails if a preprint DOI doesn't exist, which catches typos.
 
-Runs weekly in the Site checks workflow; the API isn't reachable from every sandbox.
+Runs weekly and on manual dispatch in the External checks workflow, not on PRs: a preprint
+being published is no fault of the PR. The API isn't reachable from every sandbox.
 
 Usage:
-    python3 scripts/check_preprints.py
+    pixi run -e data python scripts/check_preprints.py
 """
 
-import json
+import argparse
 import sys
-import urllib.request
-from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-from check_site import ROOT, parse_bib  # noqa: E402
+from sitelib import http
+from sitelib.bib import parse_bib
 
 API = "https://api.biorxiv.org/details/{server}/{doi}"
 PREPRINT_PREFIXES = ("10.1101/", "10.64898/")  # see D-012
 
 
 def fetch(url: str) -> dict:
-    req = urllib.request.Request(url, headers={"User-Agent": "check_preprints"})
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        return json.load(resp)
+    """Return the bioRxiv API's JSON answer for a URL."""
+    return http.get_json(url)
 
 
 def lookup(doi: str, server: str) -> dict | None:
@@ -57,7 +55,9 @@ def check(entries: list[dict]) -> list[str]:
 
 
 def main() -> None:
-    entries = parse_bib(ROOT / "_bibliography" / "papers.bib")
+    """Check every preprint and exit non-zero if any was published or doesn't exist."""
+    argparse.ArgumentParser(description=__doc__.splitlines()[0]).parse_args()
+    entries = parse_bib()
     preprints = [e for e in entries if e.get("doi", "").startswith(PREPRINT_PREFIXES)]
     problems = check(entries)
     for p in problems:

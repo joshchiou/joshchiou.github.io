@@ -1,37 +1,48 @@
 name: Update GitHub Stats
 
+# A failed request turns the run red and leaves _data/github_stats.json unchanged (D-002).
+# deploy.yml redeploys after this succeeds.
+
 on:
   schedule:
     - cron: "41 8 * * 2" # Every Tuesday 08:41 UTC
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   update-github:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - name: Set up pixi environment
+        uses: prefix-dev/setup-pixi@v0.11.3
         with:
-          python-version: "3.13"
-
-      - name: Install dependencies
-        run: pip install requests pyyaml
+          pixi-version: v0.84.2
+          environments: data
+          activate-environment: data
+          locked: true
 
       - name: Fetch and update GitHub stats
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: python scripts/update_github.py
 
-      - name: Commit updated data files
+      - name: Check data files
+        run: python scripts/check_site.py
+
+      - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add _data/github_stats.json
-          git diff --staged --quiet || git commit -m "chore: update GitHub stats"
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: update GitHub stats"
+          # Only this workflow writes the file, so a rebase onto a newer master can't conflict.
+          git pull --rebase origin "${GITHUB_REF_NAME}"
           git push

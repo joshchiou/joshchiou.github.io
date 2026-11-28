@@ -1,6 +1,6 @@
 - name: LeMond Zurich
   year: 2002
-  image: https://github.com/joshchiou/joshchiou.github.io/releases/download/images-v1/bikes-daily-driver.webp
+  image: https://github.com/joshchiou/joshchiou.github.io/releases/download/images-v1/bikes-daily-driver-900.webp
   status: Daily driver
   groups:
     - label: Frame & Fit
@@ -22,7 +22,7 @@
 
 - name: LeMond Tourmalet
   year: 2002
-  image: https://github.com/joshchiou/joshchiou.github.io/releases/download/images-v1/bikes-backup-bike.webp
+  image: https://github.com/joshchiou/joshchiou.github.io/releases/download/images-v1/bikes-backup-bike-900.webp
   status: Backup bike
   groups:
     - label: Frame & Fit
@@ -40,7 +40,7 @@
 
 - name: LeMond Etape
   year: 2007
-  image: https://github.com/joshchiou/joshchiou.github.io/releases/download/images-v1/bikes-wifes-bike.webp
+  image: https://github.com/joshchiou/joshchiou.github.io/releases/download/images-v1/bikes-wifes-bike-900.webp
   status: Wife's main bike
   groups:
     - label: Frame & Fit
@@ -61,7 +61,7 @@
 
 - name: Specialized Stumpjumper M2
   year: 1998
-  image: https://github.com/joshchiou/joshchiou.github.io/releases/download/images-v1/bikes-gravel-bike.webp
+  image: https://github.com/joshchiou/joshchiou.github.io/releases/download/images-v1/bikes-gravel-bike-900.webp
   status: Gravel bike
   groups:
     - label: Frame & Fit
@@ -79,7 +79,7 @@
 
 - name: Specialized Stumpjumper M2
   year: 1996
-  image: https://github.com/joshchiou/joshchiou.github.io/releases/download/images-v1/bikes-wifes-gravel-bike.webp
+  image: https://github.com/joshchiou/joshchiou.github.io/releases/download/images-v1/bikes-wifes-gravel-bike-900.webp
   status: Wife's gravel bike
   groups:
     - label: Frame & Fit
@@ -97,7 +97,7 @@
 
 - name: LeMond Buenos Aires
   year: 2001
-  image: https://github.com/joshchiou/joshchiou.github.io/releases/download/images-v1/bikes-tall-bike.webp
+  image: https://github.com/joshchiou/joshchiou.github.io/releases/download/images-v1/bikes-tall-bike-900.webp
   status: Large frame
   groups:
     - label: Frame & Fit

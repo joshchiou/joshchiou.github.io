@@ -456,3 +456,133 @@ CSS, so they are right before `theme.js` adds `table-dark`. The upstream `html.t
 
 **Why not a shorter fade.** Any fade between white and #1c1c1d passes through gray text on a gray
 background; an instant switch is what most sites do.
+
+## D-028: November 2026 reader review
+
+_Recorded 2026-11-28 (owner's picks in a mock-up review, two rounds) · content, templates, `_sass/_custom.scss`_
+
+**Context.** Six cold readers (recruiter, executive, Lilly colleague, hiring manager, collaborator,
+industry peer) and an accessibility reviewer read the live site. Josh decided each finding on a
+mock-up laid over the real pages.
+
+**Decided.**
+
+- Homepage: "Boston, MA" ends the subtitle. The three buttons (Publications, CV, CV (PDF)) sit on
+  the row of numbers, and the Scholar line sits close under it. Each journal chip links to
+  `/publications/?journal=<name>` (a URL filter with no dropdown).
+- The UKB-PPP paper carries a `contribution` field in `papers.bib`, shown under its summary:
+  "Consortium paper, second author. My part: pQTL fine-mapping and colocalization with eQTLs."
+- Work project cards run newest first; the five personal cards are one row of small cards.
+- Lilly project page: Josh's rewrite of the first two paragraphs. Mediation is stated with weight
+  loss as the mediator and protein change as the outcome. The Mendelian randomization sentence is
+  gone. A note under the title reads "This is a personal page. Views here are my own and do not
+  represent those of my employer." (this page only, not the footer). The code is public; the
+  dashboard is open to peer reviewers and will be public after peer review.
+- Synthetic illustrations are labeled "Illustration with synthetic data", without "it shows no
+  study results": a tag at the bottom left of the Lilly card image on the homepage and on
+  `/projects/`, and a caption under the figure on the Lilly and Pfizer pages. The Lilly page shows
+  a wider, labeled render (`lilly-proteomics-labeled.webp`: time, change from baseline, log2 fold
+  change, −log10(FDR)); the cards keep the unlabeled drawing.
+- Pfizer role, in Josh's words: he drove cardiovascular and renal target discovery, prototyped the
+  pipelines and handed them to engineers, and co-led the team that built the cloud infrastructure.
+  "Led the team" is not used for Pfizer.
+- T1D page: "enriched in regulatory elements", with no "some" or "many".
+- Talks and presentations lists ten entries, each with its type (invited talk, platform talk, oral
+  presentation, poster). Only talks and posters Josh presented are listed; a poster he co-authored
+  is listed only if he was the senior author, with the presenter named.
+- Technical Skills shows the first four of each area, then "Show all"; the order in `_data/cv.yml`
+  sets which four. The print CV shows all.
+- The code page's "all" shows every contribution. The Home Assistant pull request is no longer a
+  news item (this supersedes that part of D-026). The cycling year line drops "on pace" when the
+  last ride is more than 30 days old (this narrows D-024). Claire's page no longer names the town.
+- The Lilly press release stays under Press with the note "mentions the SURMOUNT-5 proteomics oral
+  presentation".
+- Accessibility: the fixes with one obvious remedy, and darker text labels on the cycling chart.
+  Chart and map fills and lines are unchanged (D-025).
+
+**Declined.** A line of scope under the bio (team size, number of trials). A first-author count
+beside the journal chips. Moving the contact note up. A quieter stats row. Initials in place of the
+LLY and PFE badges. A disclaimer in the footer of every page. A results paragraph from the EASD
+abstract (the abstract link is labeled instead). Axis labels on the card images. Co-author posters.
+
+**Why record the declined ones.** Several were raised by three or more readers and will be raised
+again; they return to Josh only with new evidence.
+
+## D-029: One pixi environment, one workflow from build to deploy
+
+_Recorded 2026-11-28 (owner's picks in the review) · `pixi.toml`, `.github/workflows/`, `scripts/sitelib/`_
+
+**Context.** Python dependencies were in no manifest and were installed unpinned in ten workflow
+steps. Three workflows built the site three ways, and the purged CSS that went live was never
+browser-tested. Sixteen scripts shared four BibTeX readers and copies of the same ids.
+
+**Decision.**
+
+- `pixi.toml` and `pixi.lock` declare everything: Ruby 3.3 and Node for the build, Python for the
+  scripts and tests. Every workflow installs from the lock. Josh asked for pixi instead of a
+  `pyproject.toml` with uv.
+- `deploy.yml` ("Build, check, and deploy") builds once with strict front matter, runs
+  `check_site.py`, PurgeCSS, the CV PDF, and all tests on that output, then deploys the same
+  files. Pull requests stop after the checks.
+- Checks that call outside services (`check_sri.py`, `check_preprints.py`) run on Mondays and on
+  manual dispatch (`external-checks.yml`), not on every pull request.
+- `scripts/` stays flat; shared code is in `scripts/sitelib/`. Script paths and options did not
+  change.
+- Docker builds this repo's `Dockerfile` with Ruby 3.3 instead of pulling the upstream image.
+  Unused upstream files and plugins are removed.
+
+**Why failures are louder.** Scripts that skipped a failed request now stop with a non-zero exit
+and leave their data file alone, in line with D-002.
+
+**Local builds at Lilly.** Public registries are not allowed, so conda-forge, PyPI, RubyGems, and
+npm are mirrored through Artifactory by user-level settings (`.pixi/config.toml`, a bundler mirror,
+an npm registry). The committed files name only the public sources, because GitHub runners use
+them.
+
+## D-030: Site styles and scripts are organized by page; icons are SVG masks
+
+_Recorded 2026-11-28 (owner's picks in the review) · `_sass/site/`, `assets/js/`, `_data/icons.yml`_
+
+**Context.** Every page downloaded a 730 kB icon font for four icons, and libraries it never used.
+The site's own styles were spread over `_custom.scss` and two files treated as upstream.
+
+**Decision.**
+
+- Icons are SVGs drawn as CSS masks behind the existing class names (`_data/icons.yml`), so
+  templates and data files did not change. Only icons the site uses are included; a test fails if
+  one is missing.
+- The site's styles are partials in `_sass/site/`, one per page or component; `_custom.scss` is the
+  import list. `_base.scss` is upstream again.
+- Pages name their libraries (`libs:`) and scripts (`scripts:`) in front matter. Shared code is in
+  `assets/js/site.js`; page code is in `assets/js/pages/`. The search palette loads on first use.
+- The menu button appears below 768 px (it was 576 px).
+
+**Why masks and not inline `<svg>`.** Inline markup would have meant editing every template and
+data file that names an icon, with a risk of visible differences Josh did not ask for.
+
+## D-031: Fonts and styles come from the site; badges and pages load when needed
+
+_Recorded 2026-11-28 (owner approved the audit's nine items) · `_includes/head.liquid`, `_sass/site/_fonts.scss`, `assets/js/site.js`_
+
+**Context.** A speed audit on a throttled phone profile found a layout jump when Inter arrived
+(layout shift 0.29 on the homepage in the test browser), two outside servers in the way of first
+paint, 1.3 MB of Altmetric donuts loaded up front on /publications/, and 4 MB of photos on the
+cycling page.
+
+**Decision.**
+
+- Inter is served from `assets/fonts/` (Latin, Latin Extended, and Greek files from Google Fonts)
+  and the Latin file is preloaded. MDB's stylesheet is served from the site; MDB's script is no
+  longer loaded.
+- Altmetric badges start as `.altmetric-lazy` and load as they near the viewport.
+- Same-site links are prefetched on hover or touch with speculation rules (Chromium only).
+- The cycling page uses 900 px copies of its ten photos (`*-900.webp` in the `images-v1` release;
+  the 1600 px originals are still there). The travel card is a WebP, not a 290 kB SVG.
+- Abstracts are searched where they sit on the page instead of being copied into each entry's
+  search text.
+
+**The trade-off in the preload.** Measured with compression on a slow-4G profile, the preload
+removes the jump (layout shift 0) but first paint comes about 0.3 s later than without it, because
+the 48 kB font competes with the stylesheets. Without the preload first paint is about 0.1 s
+earlier than the old Google Fonts setup, and the jump stays. On an ordinary connection the font
+costs a few tens of milliseconds. To switch, remove the preload link in `head.liquid`.

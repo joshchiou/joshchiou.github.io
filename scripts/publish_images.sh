@@ -26,7 +26,7 @@ if ! gh release view "$TAG" --repo "$REPO" &>/dev/null; then
   echo "==> Creating release $TAG..."
   gh release create "$TAG" --repo "$REPO" --title "$TITLE" --notes "$NOTES"
 else
-  echo "==> Release $TAG already exists — uploading/overwriting assets..."
+  echo "==> Release $TAG already exists; uploading/overwriting assets..."
 fi
 
 echo "==> Uploading bike WebP files..."

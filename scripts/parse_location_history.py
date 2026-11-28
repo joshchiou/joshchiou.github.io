@@ -3,15 +3,14 @@
 Parse Google Maps Timeline location history into travel data files.
 
 Usage:
-    python scripts/parse_location_history.py /path/to/location-history.json
-    python scripts/parse_location_history.py --dry-run /path/to/location-history.json
+    pixi run -e data python scripts/parse_location_history.py /path/to/location-history.json
+    pixi run -e data python scripts/parse_location_history.py --dry-run /path/to/location-history.json
 
 Export the JSON on your phone (Timeline is stored on the device, so there is no API):
     Google Maps → your profile → Timeline → ⋮ → Export Timeline data
 Both the iOS export (a list of entries) and the Android one ("semanticSegments") work.
 
-Requirements:
-    pip install pyyaml requests
+Never commit the export: .gitignore covers location-history.json and Timeline.json.
 
 Output (merged, never overwritten):
     _data/travel_countries.yml: countries visited (for choropleth map)
@@ -40,17 +39,11 @@ from collections import defaultdict
 from datetime import datetime
 from pathlib import Path
 
-try:
-    import yaml
-except ImportError:
-    print("Error: pyyaml not installed. Run: pip install pyyaml requests")
-    sys.exit(1)
+import requests
+import yaml
 
-try:
-    import requests
-except ImportError:
-    print("Error: requests not installed. Run: pip install pyyaml requests")
-    sys.exit(1)
+from sitelib import http
+from sitelib.paths import DATA, SCRIPTS
 
 # Minimum visit duration in hours to include an entry.
 # 1h captures day trips; raise to 4h to filter airport transits more aggressively.
@@ -197,15 +190,13 @@ def geocode_place(place_id: str, lat: float, lon: float, cache: dict) -> dict | 
         return cache[place_id]
 
     try:
-        resp = requests.get(
+        data = http.get_json(
             NOMINATIM_URL,
             params={"format": "json", "lat": lat, "lon": lon, "zoom": 10, "accept-language": "en"},
             headers=NOMINATIM_HEADERS,
             timeout=15,
         )
-        resp.raise_for_status()
-        data = resp.json()
-    except Exception as exc:
+    except requests.RequestException as exc:
         # Not cached, so the next run retries it; a cached None would skip the place forever.
         print(f"  Warning: geocoding failed for {lat:.4f},{lon:.4f}: {exc}")
         return None
@@ -419,11 +410,10 @@ def main():
         print(f"Error: '{json_path}' is not a file")
         sys.exit(1)
 
-    repo_root = Path(__file__).parent.parent
-    cache_path = Path(__file__).parent / ".geocode_cache.json"
-    seen_path = Path(__file__).parent / ".travel_seen.json"
-    countries_out = repo_root / "_data" / "travel_countries.yml"
-    cities_out = repo_root / "_data" / "travel_cities.yml"
+    cache_path = SCRIPTS / ".geocode_cache.json"
+    seen_path = SCRIPTS / ".travel_seen.json"
+    countries_out = DATA / "travel_countries.yml"
+    cities_out = DATA / "travel_cities.yml"
 
     print(f"Loading: {json_path}")
     with open(json_path, encoding="utf-8") as f:

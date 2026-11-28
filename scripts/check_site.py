@@ -16,17 +16,17 @@ running) is reported as a warning, not a failure, so it never blocks a deploy.
 import argparse
 import html
 import json
-import os
 import math
+import os
 import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-import yaml
+from sitelib.bib import parse_bib
+from sitelib.datafiles import load_yaml
+from sitelib.paths import BIB, CONFIG, DATA, ROOT
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "_data"
 STALE_DAYS = {"scholar_stats.json": 14, "github_stats.json": 14}
 NO_RIDES_DAYS = 45  # warn when the cycling data has no ride this recent
 
@@ -35,10 +35,12 @@ warnings: list[str] = []
 
 
 def fail(msg: str) -> None:
+    """Record a failed check."""
     failures.append(msg)
 
 
-def expect_equal(label: str, shown, expected) -> None:
+def expect_equal(label: str, shown: object, expected: object) -> None:
+    """Fail unless the page shows the expected value (compared as text)."""
     if str(shown) != str(expected):
         fail(f"{label}: page shows {shown!r}, expected {expected!r}")
 
@@ -51,39 +53,9 @@ def liquid_round(x: float) -> int:
 # ---------------------------------------------------------------- sources
 
 
-def parse_bib(path: Path) -> list[dict]:
-    """Minimal BibTeX reader: entry type, key, and top-level `field = {value}` pairs."""
-    text = path.read_text(encoding="utf-8")
-    entries = []
-    for m in re.finditer(r"^@(\w+)\{([^,\s]+),", text, re.MULTILINE):
-        start = m.end()
-        depth, i = 1, start
-        while depth and i < len(text):
-            depth += {"{": 1, "}": -1}.get(text[i], 0)
-            i += 1
-        body = text[start : i - 1]
-        fields: dict[str, str] = {}
-        for f in re.finditer(r"^\s*(\w+)\s*=\s*", body, re.MULTILINE):
-            j = f.end()
-            if body[j] == "{":
-                d, k = 1, j + 1
-                while d and k < len(body):
-                    d += {"{": 1, "}": -1}.get(body[k], 0)
-                    k += 1
-                value = body[j + 1 : k - 1]
-            else:
-                value = re.match(r"[^,\n]*", body[j:]).group(0)
-            fields.setdefault(f.group(1).lower(), value.strip())
-        entries.append({"type": m.group(1).lower(), "key": m.group(2), **fields})
-    return entries
-
-
 def load_json(name: str) -> dict:
+    """Parse a JSON file in _data/."""
     return json.loads((DATA / name).read_text())
-
-
-def load_yaml(path: Path):
-    return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
 def counted(entries: list[dict]) -> list[dict]:
@@ -284,7 +256,7 @@ def check_site(site: Path, entries: list[dict], config: dict, scholar: dict) -> 
         if s.get("total_rides"):
             miles = liquid_round(s["total_distance_km"] * 0.621371)
             kft = liquid_round(s["total_elevation_m"] * 3.28084) // 1000
-            shown = [t.strip() for t in re.findall(r'<h3 class="mb-0">([^<]*)<', cycling)[:3]]
+            shown = [t.strip() for t in re.findall(r'<div class="h3 mb-0">([^<]*)<', cycling)[:3]]
             expect_equal("cycling page stats", shown, [f"{s['total_rides']:,}", f"{miles:,}", f"{kft}k"])
 
 
@@ -296,8 +268,8 @@ def main() -> None:
     parser.add_argument("--site", type=Path, help="built site to check (default: _site if present)")
     args = parser.parse_args()
 
-    config = load_yaml(ROOT / "_config.yml")
-    entries = parse_bib(ROOT / "_bibliography" / "papers.bib")
+    config = load_yaml(CONFIG)
+    entries = parse_bib(BIB)
     scholar = load_json("scholar_stats.json")
 
     check_bib(entries, config)

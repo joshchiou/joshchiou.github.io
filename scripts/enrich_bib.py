@@ -7,38 +7,30 @@ these fields the entry is missing:
   pmid      - PubMed ID
   pdf       - Europe PMC full-text PDF, only when the paper is open access
 
-Existing fields are never overwritten. Creates a PR via `gh` for review.
+Existing fields are never overwritten. Creates a PR via `gh` for review and starts the site
+checks on it. A failed lookup stops the run before anything is written.
 
 Usage:
-    python3 scripts/enrich_bib.py          # dry-run: print what would change
-    python3 scripts/enrich_bib.py --pr     # write papers.bib and open a PR
+    pixi run -e data python scripts/enrich_bib.py          # dry-run: print what would change
+    pixi run -e data python scripts/enrich_bib.py --pr     # write papers.bib and open a PR
 """
 
 import argparse
 import html
+import logging
 import re
-import subprocess
-import sys
 import time
-from pathlib import Path
 
-try:
-    import requests
-except ImportError:
-    sys.exit("requests not installed. Run: pip install requests")
+from sitelib import http
+from sitelib.bib import add_fields, read_entries
+from sitelib.gitpr import open_pr
+from sitelib.paths import BIB
+
+log = logging.getLogger(__name__)
 
 EPMC_API = "https://www.ebi.ac.uk/europepmc/webservices/rest/search"
-BIB_PATH = Path(__file__).resolve().parent.parent / "_bibliography" / "papers.bib"
-ENTRY_RE = re.compile(r"@\w+\{(?P<key>[^,]+),.*?\n\}\n", re.S)
-
-
-def has_field(entry: str, field: str) -> bool:
-    return re.search(rf"^\s*{field}\s*=", entry, re.M | re.I) is not None
-
-
-def get_field(entry: str, field: str) -> str | None:
-    m = re.search(rf"^\s*{field}\s*=\s*\{{(.*?)\}},?\s*$", entry, re.M | re.I)
-    return m.group(1).strip() if m else None
+BRANCH_PREFIX = "auto/enrich-publications-"
+EPMC_PAUSE_SECONDS = 0.5
 
 
 def clean_abstract(text: str) -> str:
@@ -51,93 +43,75 @@ def clean_abstract(text: str) -> str:
 
 
 def fetch_epmc(doi: str) -> dict | None:
-    resp = requests.get(
-        EPMC_API,
-        params={"query": f'DOI:"{doi}"', "resultType": "core", "format": "json"},
-        timeout=30,
-    )
-    resp.raise_for_status()
-    results = resp.json().get("resultList", {}).get("result", [])
+    """Return Europe PMC's core record for a DOI, or None if it has none."""
+    data = http.get_json(EPMC_API, params={"query": f'DOI:"{doi}"', "resultType": "core", "format": "json"})
+    results = data.get("resultList", {}).get("result", [])
     return results[0] if results else None
 
 
-def new_fields(entry: str, record: dict) -> dict[str, str]:
-    fields = {}
-    if not has_field(entry, "abstract") and record.get("abstractText"):
-        fields["abstract"] = clean_abstract(record["abstractText"])
-    if not has_field(entry, "pmid") and record.get("pmid"):
-        fields["pmid"] = record["pmid"]
+def new_fields(fields: dict[str, str], record: dict) -> dict[str, str]:
+    """Fields from the Europe PMC record that the entry doesn't have yet."""
+    added = {}
+    if "abstract" not in fields and record.get("abstractText"):
+        added["abstract"] = clean_abstract(record["abstractText"])
+    if "pmid" not in fields and record.get("pmid"):
+        added["pmid"] = record["pmid"]
     pmcid = record.get("pmcid")
-    if not has_field(entry, "pdf") and pmcid and record.get("isOpenAccess") == "Y":
-        fields["pdf"] = f"https://europepmc.org/articles/{pmcid}?pdf=render"
-    return fields
+    if "pdf" not in fields and pmcid and record.get("isOpenAccess") == "Y":
+        added["pdf"] = f"https://europepmc.org/articles/{pmcid}?pdf=render"
+    return added
 
 
-def add_fields(entry: str, fields: dict[str, str]) -> str:
-    body = entry[: -len("\n}\n")].rstrip()
-    if not body.endswith(","):
-        body += ","
-    extra = ",".join(f"\n  {k} = {{{v}}}" for k, v in fields.items())
-    return body + extra + "\n}\n"
+def enrich(text: str) -> tuple[str, list[tuple[str, list[str]]]]:
+    """Return papers.bib text with new fields added, and the (key, field names) added per entry."""
+    changes = []
+    pieces, last = [], 0
+    for entry in read_entries(text):
+        doi = entry.fields.get("doi")
+        if not doi:
+            continue
+        time.sleep(EPMC_PAUSE_SECONDS)
+        record = fetch_epmc(doi)
+        if record is None:
+            log.info("  %s: not found on Europe PMC", entry.key)
+            continue
+        added = new_fields(entry.fields, record)
+        if not added:
+            continue
+        pieces += [text[last : entry.start], add_fields(text[entry.start : entry.end], added)]
+        last = entry.end
+        changes.append((entry.key, sorted(added)))
+        log.info("  %s: + %s", entry.key, ", ".join(sorted(added)))
+    return "".join(pieces) + text[last:], changes
 
 
-def main():
-    parser = argparse.ArgumentParser()
+def main() -> None:
+    """Print the fields Europe PMC would add, or with --pr write them and open a PR."""
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--pr", action="store_true", help="Write papers.bib and create a PR")
     args = parser.parse_args()
 
-    text = BIB_PATH.read_text()
-    updated = text
-    changes = []
-
-    for m in ENTRY_RE.finditer(text):
-        entry, key = m.group(0), m.group("key")
-        doi = get_field(entry, "doi")
-        if not doi:
-            continue
-        time.sleep(0.5)  # be polite to Europe PMC
-        try:
-            record = fetch_epmc(doi)
-        except requests.RequestException as e:
-            print(f"  {key}: lookup failed ({e})")
-            continue
-        if record is None:
-            print(f"  {key}: not found on Europe PMC")
-            continue
-        fields = new_fields(entry, record)
-        if not fields:
-            continue
-        updated = updated.replace(entry, add_fields(entry, fields))
-        changes.append((key, sorted(fields)))
-        print(f"  {key}: + {', '.join(sorted(fields))}")
-
+    updated, changes = enrich(BIB.read_text())
     if not changes:
-        print("Nothing to add.")
+        log.info("Nothing to add.")
         return
-
-    print(f"\n{len(changes)} entries would gain fields.")
+    log.info("%d entries would gain fields.", len(changes))
     if not args.pr:
-        print("Dry run — papers.bib not written. Use --pr to create a PR.")
+        log.info("Dry run; papers.bib not written. Use --pr to create a PR.")
         return
 
-    BIB_PATH.write_text(updated)
-    branch = f"auto/enrich-publications-{int(time.time())}"
-    subprocess.run(["git", "checkout", "-b", branch], check=True)
-    subprocess.run(["git", "add", str(BIB_PATH)], check=True)
+    BIB.write_text(updated)
     summary = "\n".join(f"- `{key}`: {', '.join(fields)}" for key, fields in changes)
-    subprocess.run(["git", "commit", "-m", f"feat: add abstracts/PMIDs/OA PDFs to {len(changes)} publications\n\n{summary}"], check=True)
-    subprocess.run(["git", "push", "-u", "origin", branch], check=True)
-    body = (
-        "## Publication metadata from Europe PMC\n\n"
-        f"{summary}\n\n"
-        "`pdf` links are added only for open-access papers. Spot-check abstracts for formatting before merging."
+    open_pr(
+        BRANCH_PREFIX,
+        [BIB],
+        f"feat: add abstracts/PMIDs/OA PDFs to {len(changes)} publications\n\n{summary}",
+        f"Add abstracts and links to {len(changes)} publications",
+        f"## Publication metadata from Europe PMC\n\n{summary}\n\n"
+        "`pdf` links are added only for open-access papers. Spot-check abstracts for formatting before merging.",
     )
-    subprocess.run(
-        ["gh", "pr", "create", "--title", f"Add abstracts and links to {len(changes)} publications", "--body", body, "--base", "master"],
-        check=True,
-    )
-    print(f"\nPR created on branch {branch}")
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.INFO, format="%(message)s")
     main()

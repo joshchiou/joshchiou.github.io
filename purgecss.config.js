@@ -12,8 +12,6 @@ module.exports = {
       /^badge-pkg/,
       /^badge-compat/,
       /^badge-lang/,
-      /^contribution-grid/,
-      /^contrib-card/,
       /^contribution-item/,
       /^project-img-wrap/,
       /^repo-card/,
@@ -22,7 +20,6 @@ module.exports = {
       /^pr-link/,
       /^github-profile/,
       /^github-avatar/,
-      /^gh-stat/,
       /^gh-avatar/,
       /^swiper-pagination-bullet/, // added by Swiper at runtime
     ],

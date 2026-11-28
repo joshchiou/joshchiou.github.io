@@ -1,0 +1,37 @@
+name: External checks
+
+# Checks that depend on outside services, kept off PRs so a CDN outage or a newly published
+# preprint can't fail an unrelated change:
+#   check_sri.py: every CDN library in _config.yml still matches its integrity hash (jsDelivr).
+#   check_preprints.py: every preprint in papers.bib is still unpublished (bioRxiv API).
+# A red run means a fix is due, not that the live site is broken.
+
+on:
+  schedule:
+    - cron: "41 8 * * 1" # Mondays 08:41 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up pixi environment
+        uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: v0.84.2
+          environments: data
+          activate-environment: data
+          locked: true
+
+      - name: Check CDN integrity hashes
+        run: python scripts/check_sri.py --strict
+
+      - name: Check preprints are still unpublished
+        if: ${{ !cancelled() }}
+        run: python scripts/check_preprints.py

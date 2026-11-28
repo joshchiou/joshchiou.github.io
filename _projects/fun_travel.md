@@ -2,12 +2,14 @@
 layout: page
 title: Travel
 description: Places my wife and I have explored together, mapped from Google Timeline data.
-img: assets/img/projects/fun/travel.svg
+img: assets/img/projects/fun/travel.webp
 importance: 5
 category: fun
-d3: true
-images:
-  slider: true
+libs: [d3, swiper]
+scripts: [travel]
+# Number of photos in assets/img/projects/fun/travel/ (travel-1.webp, travel-2.webp, ...). The
+# Photos section stays hidden at 0.
+photo_count: 0
 ---
 
 {% assign countries = site.data.travel_countries %}
@@ -51,9 +53,7 @@ My wife and I try to get abroad once or twice a year, plus domestic trips when w
 
 <div id="travel-bars-wrap" class="travel-bars-wrap mb-5"></div>
 
-## Photos
-
-{: #travel-photos-heading style="display:none"}
+<h2 id="travel-photos-heading" style="display:none">Photos</h2>
 
 <div id="travel-gallery-section" style="display:none">
   <div class="swiper mySwiper mt-3" id="travelSwiper" style="display:none">
@@ -68,13 +68,14 @@ My wife and I try to get abroad once or twice a year, plus domestic trips when w
   </div>
 </div>
 
+{% comment %} Data for assets/js/pages/travel.js, written at build time; it changes with the data files, as does the page. {% endcomment %}
 <script>
 window._travelData = {
   countries: {{ countries | map: "name" | jsonify }},
   cities: {{ cities | jsonify }},
   rawCountries: {{ countries | jsonify }},
   geojsonUrl: '{{ "/assets/json/world-countries.geojson" | relative_url }}',
-  photoBase: '{{ "/assets/img/projects/fun/travel/travel-" | relative_url }}'
+  photoBase: '{{ "/assets/img/projects/fun/travel/travel-" | relative_url }}',
+  photoCount: {{ page.photo_count | default: 0 }}
 };
 </script>
-<script src="{{ '/assets/js/travel.js' | relative_url }}"></script>

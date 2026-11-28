@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-prep_images.py — Convert photos to web-ready WebP, strip all metadata.
+prep_images.py: convert photos to web-ready WebP, strip all metadata.
 
 Usage:
     python3 scripts/prep_images.py <input_dir> <output_dir> [options]
@@ -185,7 +185,7 @@ def main():
             print(f'  Warning: {len(heic)} HEIC file(s) found but pillow-heif is not installed.')
             print('  Install it with: pip install pillow-heif\n')
 
-    print(f'\n{"DRY RUN — " if args.dry_run else ""}Processing {len(images)} image(s)')
+    print(f'\n{"DRY RUN: " if args.dry_run else ""}Processing {len(images)} image(s)')
     print(f'  Quality: {args.quality}  Max: {args.max_width}×{args.max_height}px')
     print(f'  Output:  {dst_dir}\n')
 

@@ -6,6 +6,7 @@ img: assets/img/projects/fun/cats/claire-main.webp
 img_position: "50% 20%"
 importance: 4
 category: fun
+libs: [medium_zoom]
 ---
 
 {% assign claire = site.data.claire %}

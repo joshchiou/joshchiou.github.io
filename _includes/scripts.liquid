@@ -1,0 +1,55 @@
+{% comment %}
+  Every script loads deferred and runs in this order once the page is parsed: jQuery and Bootstrap
+  (the menu needs them), the libraries the page lists, site.js, then the page's own scripts. Pages
+  and layouts name them in front matter:
+    libs: [echarts]        keys of third_party_libraries in _config.yml (d3, echarts, medium_zoom, swiper)
+    scripts: [cycling]     files in assets/js/pages/
+  The search palette is not loaded here; site.js loads it the first time it opens.
+{% endcomment %}
+<script defer src="{{ '/assets/js/jquery.min.js' | relative_url | bust_file_cache }}"></script>
+<script defer src="{{ '/assets/js/bootstrap.bundle.min.js' | relative_url | bust_file_cache }}"></script>
+
+{% assign libs = '' | split: '' %}
+{% if layout.libs %}{% assign libs = libs | concat: layout.libs %}{% endif %}
+{% if page.libs %}{% assign libs = libs | concat: page.libs %}{% endif %}
+{% for name in libs %}
+  {% assign lib = site.third_party_libraries[name] %}
+  {% if lib.url.js.library %}
+    <script defer src="{{ lib.url.js.library }}" integrity="{{ lib.integrity.js.library }}" crossorigin="anonymous"></script>
+  {% else %}
+    <script defer src="{{ lib.url.js }}" integrity="{{ lib.integrity.js }}" crossorigin="anonymous"></script>
+  {% endif %}
+{% endfor %}
+
+{% if page.toc and page.toc.sidebar %}
+  <script defer src="{{ '/assets/js/bootstrap-toc.min.js' | relative_url | bust_file_cache }}"></script>
+{% endif %}
+{% if site.back_to_top %}
+  <script defer src="{{ '/assets/js/vanilla-back-to-top.min.js' | relative_url | bust_file_cache }}"></script>
+{% endif %}
+
+<script defer src="{{ '/assets/js/site.js' | relative_url | bust_file_cache }}"></script>
+
+{% assign page_scripts = '' | split: '' %}
+{% if layout.scripts %}{% assign page_scripts = page_scripts | concat: layout.scripts %}{% endif %}
+{% if page.scripts %}{% assign page_scripts = page_scripts | concat: page.scripts %}{% endif %}
+{% for name in page_scripts %}
+  {% capture script_path %}/assets/js/pages/{{ name }}.js{% endcapture %}
+  <script defer src="{{ script_path | relative_url | bust_file_cache }}"></script>
+{% endfor %}
+
+{% if site.search_enabled %}
+  {% comment %} The index is built from every page, so it changes with each build. {% endcomment %}
+  <ninja-keys
+    hideBreadcrumbs
+    noAutoLoadMdIcons
+    placeholder="Type to start searching"
+    data-module="{{ '/assets/js/search/ninja-keys.min.js' | relative_url | bust_file_cache }}"
+    data-index="{{ '/assets/js/search-data.js' | relative_url }}?{{ site.time | date: '%s' }}"
+  ></ninja-keys>
+{% endif %}
+
+{% comment %} Altmetric badges load as they scroll into view (assets/js/site.js). {% endcomment %}
+{% if site.enable_publication_badges.dimensions and content contains '__dimensions_badge_embed__' %}
+  <script async src="https://badge.dimensions.ai/badge.js"></script>
+{% endif %}

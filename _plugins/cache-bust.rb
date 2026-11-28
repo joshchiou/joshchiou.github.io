@@ -1,49 +1,27 @@
+# Appends ?<md5> to asset URLs so browsers fetch a file again only when it changes.
 # based on https://distresssignal.org/busting-css-cache-with-jekyll-md5-hash
-# https://gist.github.com/BryanSchuetz/2ee8c115096d7dd98f294362f6a667db
 module Jekyll
   module CacheBust
-    class CacheDigester
-      require 'digest/md5'
-      require 'pathname'
+    require 'digest/md5'
 
-      attr_accessor :file_name, :directory
-
-      def initialize(file_name:, directory: nil)
-        self.file_name = file_name
-        self.directory = directory
-      end
-
-      def digest!
-        [file_name, '?', Digest::MD5.hexdigest(file_contents)].join
-      end
-
-      private
-
-      def directory_files_content
-        target_path = File.join(directory, '**', '*')
-        Dir[target_path].map{|f| File.read(f) unless File.directory?(f) }.join
-      end
-
-      def file_content
-        local_file_name = file_name.slice((file_name.index('assets/')..-1))
-        File.read(local_file_name)
-      end
-
-      def file_contents
-        is_directory? ? file_content : directory_files_content
-      end
-
-      def is_directory?
-        directory.nil?
-      end
-    end
-
+    # Hash of one file under assets/.
     def bust_file_cache(file_name)
-      CacheDigester.new(file_name: file_name, directory: nil).digest!
+      local = file_name.slice(file_name.index('assets/')..-1)
+      "#{file_name}?#{Digest::MD5.hexdigest(File.read(File.join(site_source, local)))}"
     end
 
+    # main.css is compiled from assets/css/main.scss, every partial in _sass/, and the icon glyphs in
+    # _data/icons.yml, so hash all of them.
     def bust_css_cache(file_name)
-      CacheDigester.new(file_name: file_name, directory: 'assets/_sass').digest!
+      files = Dir[File.join(site_source, '_sass', '**', '*')].reject { |f| File.directory?(f) }.sort
+      files += [File.join(site_source, 'assets', 'css', 'main.scss'), File.join(site_source, '_data', 'icons.yml')]
+      "#{file_name}?#{Digest::MD5.hexdigest(files.map { |f| File.read(f) }.join)}"
+    end
+
+    private
+
+    def site_source
+      @context.registers[:site].source
     end
   end
 end

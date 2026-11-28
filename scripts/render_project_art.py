@@ -5,20 +5,25 @@ Cards for work without publishable figures (Lilly, Pfizer) and Home Assistant ar
 drawn as data-shaped illustrations: real chart forms from the work, but synthetic,
 unlabeled data that implies no real results.
 
-Usage:
-    python3 scripts/render_project_art.py   # writes the Lilly, Pfizer, and Home Assistant card images
-                                            # and the homepage clinical trial proteomics image
+The Lilly project page also has a wider variant with axis labels (no tick labels or values),
+drawn from the same synthetic data.
 
-Requires: pip install numpy matplotlib pillow
+Usage:
+    pixi run -e figures python scripts/render_project_art.py
+    # writes the Lilly, Pfizer, and Home Assistant card images, the homepage clinical trial
+    # proteomics image, and the labeled Lilly page image
 """
 
+import re
 from pathlib import Path
 
 import matplotlib
+import requests
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
+from matplotlib import font_manager  # noqa: E402
 from matplotlib.patches import Polygon  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -38,6 +43,10 @@ NEUTRAL = "#c9c8c3"
 LILLY_RED = "#e0241a"
 LILLY_BLUE = "#2e5a94"
 NEUTRAL_DARK = "#a3a29d"
+AXIS_LABEL = "#6b6a66"
+AXIS_LABEL_SIZE = 11
+INTER_CSS = "https://fonts.googleapis.com/css2?family=Inter:wght@400"
+FONT_CACHE = Path(__file__).resolve().parent / ".fonts"
 
 plt.rcParams.update({"svg.fonttype": "none", "svg.hashsalt": "joshchiou", "figure.facecolor": SURFACE, "axes.facecolor": SURFACE})
 
@@ -73,12 +82,55 @@ def save(fig, rel, dpi=200):
     print(f"Wrote {rel}")
 
 
-def lilly(rng, rel="assets/img/projects/work/lilly-proteomics.webp", size=(8, 5), dpi=200):
-    """Two-arm longitudinal protein trajectories + a volcano plot."""
+def site_font() -> font_manager.FontProperties:
+    """Return Inter, the site's typeface, fetching the file once into scripts/.fonts/.
+
+    Google Fonts serves a TrueType file (which matplotlib needs) to clients that do not
+    advertise WOFF2 support, hence the plain user agent.
+    """
+    path = FONT_CACHE / "Inter-Regular.ttf"
+    if not path.exists():
+        css = requests.get(INTER_CSS, headers={"User-Agent": "Mozilla/4.0"}, timeout=30)
+        css.raise_for_status()
+        url = re.search(r"url\((https://[^)]+\.ttf)\)", css.text).group(1)
+        font = requests.get(url, timeout=30)
+        font.raise_for_status()
+        FONT_CACHE.mkdir(exist_ok=True)
+        path.write_bytes(font.content)
+    return font_manager.FontProperties(fname=str(path), size=AXIS_LABEL_SIZE)
+
+
+def axis_labels(ax, x: str, y: str) -> None:
+    """Name both axes in the muted label color and the site's typeface; the values stay hidden."""
+    font = site_font()
+    ax.set_xlabel(x, color=AXIS_LABEL, fontproperties=font, labelpad=8)
+    ax.set_ylabel(y, color=AXIS_LABEL, fontproperties=font, labelpad=8)
+
+
+def lilly(
+    rng: np.random.Generator,
+    rel: str = "assets/img/projects/work/lilly-proteomics.webp",
+    size: tuple[float, float] = (8, 5),
+    dpi: int = 200,
+    labeled: bool = False,
+    left: tuple[float, float, float, float] = (0.06, 0.12, 0.52, 0.78),
+    right: tuple[float, float, float, float] = (0.64, 0.12, 0.32, 0.78),
+) -> None:
+    """Two-arm longitudinal protein trajectories + a volcano plot.
+
+    Args:
+        rng: Random generator; the same seed gives the same synthetic data at any size.
+        rel: Output path relative to the repo root.
+        size: Figure size in inches.
+        dpi: Raster resolution.
+        labeled: Name the axes (for the project page); the card and homepage images are unlabeled.
+        left: Trajectory axes rectangle (left, bottom, width, height) in figure fractions.
+        right: Volcano axes rectangle in figure fractions.
+    """
     fig = canvas(size)
     weeks = np.array([0, 24, 72])
 
-    ax = fig.add_axes([0.06, 0.12, 0.52, 0.78])
+    ax = fig.add_axes(left)
     clean_axes(ax)
     for color, drop in ((LILLY_BLUE, 0.9), (LILLY_RED, 1.6)):
         mean = np.array([0, -drop * 0.8, -drop])
@@ -95,7 +147,7 @@ def lilly(rng, rel="assets/img/projects/work/lilly-proteomics.webp", size=(8, 5)
     ax.set_xlim(-6, 78)
     ax.set_ylim(-2.6, 0.9)
 
-    ax2 = fig.add_axes([0.64, 0.12, 0.32, 0.78])
+    ax2 = fig.add_axes(right)
     clean_axes(ax2)
     n = 1400
     fc = rng.normal(0, 0.17, n)
@@ -111,6 +163,9 @@ def lilly(rng, rel="assets/img/projects/work/lilly-proteomics.webp", size=(8, 5)
     lim = np.abs(fc).max() * 1.08
     ax2.set_xlim(-lim, lim)
     ax2.set_ylim(0, p.max() * 1.08)
+    if labeled:
+        axis_labels(ax, "Time", "Change from baseline")
+        axis_labels(ax2, "log2 fold change", "\u2212log10(FDR)")
     save(fig, rel, dpi)
 
 
@@ -217,6 +272,16 @@ def main():
     lilly(np.random.default_rng(7), "assets/img/research_themes/clinical-trial-proteomics.webp", (10, 4), 120)
     pfizer(np.random.default_rng(11))
     home_assistant(np.random.default_rng(3))
+    # Wider, labeled version for the top of the Lilly project page
+    lilly(
+        np.random.default_rng(7),
+        "assets/img/projects/work/lilly-proteomics-labeled.webp",
+        (10, 4.4),
+        200,
+        labeled=True,
+        left=(0.07, 0.16, 0.47, 0.76),
+        right=(0.67, 0.16, 0.30, 0.76),
+    )
 
 
 if __name__ == "__main__":

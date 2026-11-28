@@ -6,14 +6,17 @@ Built on [al-folio](https://github.com/alshedivat/al-folio) by Maruan Al-Shediva
 
 ## Local development
 
+Tools come from [pixi](https://pixi.sh) (`pixi.toml`, `pixi.lock`), gems from `Gemfile.lock`,
+and npm packages from `package-lock.json`:
+
 ```bash
-bundle install
-bundle exec jekyll serve
+pixi run -e ci bundle install
+pixi run -e ci bundle exec jekyll serve
 ```
 
-Site runs at `http://localhost:4000`.
+Site runs at `http://localhost:4000`. Full build and test commands are in [CLAUDE.md](CLAUDE.md).
 
-Or with Docker:
+Or with Docker (builds the repo's `Dockerfile`):
 
 ```bash
 docker compose up
@@ -29,7 +32,7 @@ docker compose up
 | `_news/*.md`                        | News items                                 |
 | `_projects/*.md`                    | Project cards                              |
 | `_data/contributions.yml`           | Open-source PR list                        |
-| `scripts/update_strava.py`          | Strava data pipeline                       |
+| `scripts/cycling_data.py`           | Cycling data from Apple Health             |
 | `scripts/parse_location_history.py` | Google Maps Timeline parser for travel map |
 
 ## Documentation

@@ -6,12 +6,12 @@ _site
 .DS_store
 .ruby-version
 .tweet-cache
-Gemfile.lock
 assets/libs/
 node_modules/
 vendor
 .idea
 scripts/.geocode_cache.json
+scripts/.fonts/
 # Generated at deploy time by scripts/build_cv_pdf.py
 assets/pdf/CV.pdf
 scripts/.travel_seen.json
@@ -21,3 +21,14 @@ __pycache__/
 export.zip
 export.xml
 apple_health_export/
+# Google Maps Timeline exports (iOS, Android, old Takeout) list everywhere you have been
+location-history.json
+Timeline.json
+Records.json
+# Talk decks hold employer data and go to Zenodo only with clearance (D-003), never in this repo
+docs/talks/*.pdf
+*.pptx
+*.ppt
+*.key
+# pixi environments and local channel mirrors (pixi.toml and pixi.lock are committed)
+.pixi/

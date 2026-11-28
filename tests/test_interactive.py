@@ -399,10 +399,9 @@ def test_mobile_menu(site):
 def test_site_search_opens(site):
     p = site()
     page = p.open("/")
-    page.wait_for_function("customElements.get('ninja-keys') !== undefined", timeout=10000)
+    # The palette's code loads on first use, so open it before waiting for it.
     page.click("#search-toggle")
-    page.wait_for_timeout(400)
-    assert page.evaluate("document.querySelector('ninja-keys').visible") is True
+    page.wait_for_function("(document.querySelector('ninja-keys') || {}).visible === true", timeout=10000)
     page.keyboard.type("publications")
     page.wait_for_timeout(300)
     page.keyboard.press("Enter")

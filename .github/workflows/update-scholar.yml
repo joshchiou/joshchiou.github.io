@@ -1,28 +1,32 @@
 name: Update Scholar Stats
 
+# Reads the Google Scholar profile through SerpAPI (D-001). A failed fetch turns the run red and
+# leaves _data/scholar_stats.json unchanged (D-002). deploy.yml redeploys after this succeeds.
+
 on:
   schedule:
     - cron: "23 7 * * 3" # Every Wednesday 07:23 UTC
-  workflow_dispatch: # Allow manual trigger from GitHub Actions UI
+  workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   update-scholar:
     runs-on: ubuntu-latest
     permissions:
       contents: write
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
 
-      - name: Set up Python
-        uses: actions/setup-python@v7
+      - name: Set up pixi environment
+        uses: prefix-dev/setup-pixi@v0.11.3
         with:
-          python-version: "3.13"
-
-      - name: Install dependencies
-        # scholarly imports bibtexparser 1.x APIs that 2.x removed
-        run: pip install scholarly "bibtexparser<2"
+          pixi-version: v0.84.2
+          environments: data
+          activate-environment: data
+          locked: true
 
       - name: Fetch and update Scholar stats
         env:
@@ -30,10 +34,16 @@ jobs:
           SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}
         run: python scripts/update_scholar.py
 
-      - name: Commit updated data files
+      - name: Check data files
+        run: python scripts/check_site.py
+
+      - name: Commit and push
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add _data/scholar_stats.json
-          git diff --staged --quiet || git commit -m "chore: update scholar stats [skip ci]"
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: update scholar stats [skip ci]"
+          # Only this workflow writes the file, so a rebase onto a newer master can't conflict.
+          git pull --rebase origin "${GITHUB_REF_NAME}"
           git push

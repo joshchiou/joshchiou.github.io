@@ -1,0 +1,131 @@
+// Shared project page parts: TL;DR, prose width, breadcrumbs, figures, credits.
+
+// Breadcrumb navigation
+.breadcrumb-nav {
+  margin-bottom: 0.75rem;
+
+  a {
+    color: var(--global-text-color-light);
+    font-size: 0.9rem;
+    text-decoration: none;
+    transition: color 0.15s ease;
+
+    &:hover {
+      color: var(--global-theme-color);
+    }
+  }
+}
+
+.page-chapter {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--global-divider-color);
+  font-size: 1.5rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+
+  &:first-of-type {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: none;
+  }
+}
+
+/*******************************************************************************
+ * Post description: normalize to body size across all pages
+ ******************************************************************************/
+
+.post-description {
+  font-size: 1rem;
+}
+
+/*******************************************************************************
+ * TL;DR callout box (work project pages)
+ ******************************************************************************/
+
+.project-tldr {
+  border-left: 3px solid var(--global-theme-color);
+  background: color-mix(in srgb, var(--global-theme-color) 6%, transparent); // not the purple code tint
+  padding: 0.75rem 1rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.92rem;
+  line-height: 1.55;
+  color: var(--global-text-color);
+
+  strong {
+    font-size: 0.68rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--global-text-color-light);
+    display: block;
+    margin-bottom: 0.2rem;
+  }
+}
+
+// Project pages: keep prose to a comfortable reading measure (~70 characters).
+.post--project {
+  .post-description,
+  article > p,
+  article > ul,
+  article > ol,
+  article > h2,
+  article > h3,
+  article > blockquote,
+  article > .project-tldr {
+    max-width: 70ch;
+  }
+
+  article > h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    margin-top: 2.25rem;
+    margin-bottom: 0.75rem;
+  }
+}
+
+// Attribution for project card images (img_credit front matter)
+.project-img-credit {
+  margin-top: 2rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--global-divider-color);
+  font-size: 0.8rem;
+  color: var(--global-text-color-light);
+}
+
+// In-page h2s on ordinary pages (code page sections, project References) match project pages.
+.post > h2,
+.post article > h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+// Project pages: personal-page note and the illustration with its caption.
+.project-disclaimer {
+  font-size: 0.85rem;
+  color: var(--global-text-color-light);
+  border-left: 3px solid var(--global-divider-color);
+  padding-left: 0.75rem;
+}
+
+.project-figure {
+  margin: 0 0 1.5rem;
+  max-width: 640px;
+
+  // A wide two-panel figure uses the full text column.
+  &--wide {
+    max-width: none;
+  }
+
+  img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--global-divider-color);
+    border-radius: 6px;
+  }
+
+  figcaption {
+    font-size: 0.78rem;
+    color: var(--global-text-color-light);
+    margin-top: 0.35rem;
+  }
+}

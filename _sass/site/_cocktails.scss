@@ -1,0 +1,117 @@
+// Cocktails page: recipe and bar cards.
+
+/*******************************************************************************
+ * Recipe cards
+ ******************************************************************************/
+
+.recipe-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.25rem;
+  margin-top: 1rem;
+}
+
+.recipe-card {
+  border: 1px solid var(--global-divider-color);
+  border-radius: 8px;
+  padding: 1.25rem;
+  transition: border-color 0.15s ease;
+
+  &:hover {
+    border-color: var(--global-theme-color);
+  }
+
+  .recipe-card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 0.75rem;
+
+    h4 {
+      margin: 0;
+      font-size: 1.1rem;
+    }
+  }
+
+  .recipe-method {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--global-theme-color);
+    font-weight: 600;
+  }
+
+  .recipe-ingredients {
+    list-style: none;
+    padding: 0;
+    margin: 0 0 0.75rem;
+
+    li {
+      padding: 0.2rem 0;
+      font-size: 0.9rem;
+      color: var(--global-text-color);
+      border-bottom: 1px solid var(--global-divider-color);
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+  }
+
+  .recipe-note {
+    font-size: 0.85rem;
+    color: var(--global-text-color-light);
+    margin: 0;
+    line-height: 1.5;
+  }
+}
+
+.recipe-card-header h3 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+// Cocktail recipes: one column on phones, two from 600px. With an odd count the last card is
+// centered on its own row instead of sitting alone at the left (five recipes left Saturn orphaned).
+.recipe-grid {
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 600px) {
+  .recipe-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    > .recipe-card:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+      justify-self: center;
+      width: calc((100% - 1.25rem) / 2);
+    }
+  }
+}
+
+// Cocktail bars (_data/cocktail_bars.yml): same cards as the recipes, with the neighborhood under
+// the name and a map link at the bottom.
+.bar-grid .recipe-card {
+  display: flex;
+  flex-direction: column;
+
+  .recipe-card-header {
+    margin-bottom: 0.2rem;
+  }
+
+  .bar-area {
+    margin: 0 0 0.6rem;
+    font-size: 0.85rem;
+    color: var(--global-text-color-light);
+  }
+
+  .recipe-note {
+    flex: 1 0 auto;
+  }
+
+  .bar-map-link {
+    margin-top: 0.75rem;
+    font-size: 0.8rem;
+    align-self: flex-start;
+  }
+}

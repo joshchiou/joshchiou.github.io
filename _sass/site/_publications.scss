@@ -1,0 +1,542 @@
+// Publication lists (/publications/, homepage, CV), search and filters, talks.
+
+// Publication meta header
+.publication-meta {
+  margin-top: 0.5rem;
+  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+  color: var(--global-text-color-light);
+
+  .publication-meta-links {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+
+    .publication-count {
+      font-weight: 600;
+      color: var(--global-text-color);
+    }
+
+    a {
+      color: var(--global-theme-color);
+      text-decoration: none;
+
+      &:hover {
+        text-decoration: underline;
+      }
+
+      i {
+        margin-right: 0.15rem;
+      }
+    }
+  }
+
+  .meta-sep {
+    margin: 0 0.35rem;
+    opacity: 0.5;
+  }
+}
+
+// Search bar
+.bibsearch-container {
+  margin-bottom: 1.5rem;
+}
+
+.bibsearch-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+  max-width: 480px;
+
+  .bibsearch-icon {
+    position: absolute;
+    left: 12px;
+    color: var(--global-text-color-light);
+    font-size: 0.85rem;
+    pointer-events: none;
+  }
+
+  .bibsearch-form-input {
+    padding-left: 36px;
+    padding-right: 36px;
+    width: 100%;
+    font-size: 0.9rem;
+    color: var(--global-text-color);
+    background: var(--global-bg-color);
+    border: 1px solid var(--global-divider-color);
+    outline: none;
+    box-sizing: border-box;
+    box-shadow: none;
+    border-radius: 8px;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    transition:
+      border-color 0.2s ease,
+      box-shadow 0.2s ease;
+
+    &:focus {
+      border-color: var(--global-theme-color);
+      box-shadow: 0 0 0 3px color-mix(in srgb, var(--global-theme-color) 15%, transparent);
+    }
+
+    &::placeholder {
+      color: var(--global-text-color-light);
+      opacity: 0.7;
+    }
+  }
+
+  .bibsearch-clear {
+    position: absolute;
+    right: 10px;
+    background: none;
+    border: none;
+    color: var(--global-text-color-light);
+    cursor: pointer;
+    padding: 4px 6px;
+    border-radius: 4px;
+    font-size: 0.85rem;
+    line-height: 1;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
+
+    &:hover {
+      color: var(--global-text-color);
+      background-color: var(--global-divider-color);
+    }
+  }
+}
+
+.bibsearch-count {
+  display: inline-block;
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--global-text-color-light);
+}
+
+// Publication lists: year headings, entry rows and link buttons (overrides _base.scss).
+.publications {
+  h2.bibliography {
+    color: var(--global-text-color-light);
+    border-top: none;
+    border-bottom: 2px solid var(--global-divider-color);
+    padding-top: 0;
+    padding-bottom: 0.5rem;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    text-align: left;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+
+    &:first-of-type {
+      margin-top: 0;
+    }
+  }
+
+  h2.pub-section-heading {
+    color: var(--global-text-color);
+    border-bottom: 2px solid var(--global-text-color);
+    padding-bottom: 0.5rem;
+    margin-top: 2.5rem;
+    margin-bottom: 1rem;
+    text-align: left;
+    font-size: 1.2rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  ol.bibliography li {
+    margin-bottom: 1.25rem;
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    transition: background-color 0.15s ease;
+
+    &:hover {
+      background-color: var(--global-code-bg-color);
+    }
+
+    .row {
+      margin-left: 0;
+      margin-right: 0;
+    }
+
+    .author {
+      > span.author-self,
+      span.author-self {
+        font-weight: bold;
+        color: var(--global-theme-color);
+      }
+
+      .cofirst-note {
+        font-size: 0.8em;
+        color: var(--global-text-color-light);
+        font-style: italic;
+        margin-top: 0.1em;
+      }
+    }
+
+    .links {
+      margin-top: 0.4rem;
+
+      a.btn {
+        padding-left: 0.75rem;
+        padding-right: 0.75rem;
+        padding-top: 0.2rem;
+        padding-bottom: 0.2rem;
+        margin-top: 0.25rem;
+        font-size: 0.8rem;
+        border-radius: 4px;
+        transition: all 0.15s ease;
+
+        i {
+          margin-right: 0.2rem;
+          opacity: 0.7;
+        }
+
+        &:hover {
+          background-color: color-mix(in srgb, var(--global-theme-color) 5%, transparent);
+
+          i {
+            opacity: 1;
+          }
+        }
+
+        &.btn-project {
+          color: var(--global-theme-color);
+          border-color: var(--global-theme-color);
+          font-weight: 500;
+
+          &:hover {
+            background-color: var(--global-theme-color);
+            color: white;
+          }
+        }
+      }
+
+      .badge-preprint {
+        display: inline-block;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        padding: 0.15rem 0.5rem;
+        border-radius: 3px;
+        background-color: #f0ad4e;
+        color: #fff;
+        vertical-align: middle;
+        margin-right: 0.25rem;
+        margin-top: 0.25rem;
+      }
+    }
+
+    // Altmetric donut badge: suppress any anchor background
+    .altmetric-embed a {
+      background-color: transparent !important;
+    }
+  }
+}
+
+// Publications search box. Upstream styles it with the newsletter input; these replace the parts
+// that differ (the newsletter form itself is unused).
+.bibsearch-form-input {
+  color: var(--global-text-color);
+  background: var(--global-bg-color);
+  border: 1px solid var(--global-divider-color);
+  margin: 0;
+  max-width: 480px;
+  box-shadow: none;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+// Publication and contribution badges.
+.publications ol.bibliography li .links .badge-preprint,
+.badge-preprint {
+  color: #212529 !important; // white on #f0ad4e is 1.9:1
+}
+
+// Talks list (publications page, from _includes/talks.liquid)
+.talks-list {
+  list-style: none;
+  padding-left: 0;
+  margin: 0 0 2rem;
+
+  .talk-item {
+    display: flex;
+    gap: 1rem;
+    padding: 0.85rem 0;
+    border-bottom: 1px solid var(--global-divider-color);
+
+    &:last-child {
+      border-bottom: none;
+    }
+  }
+
+  .talk-year {
+    flex: 0 0 3.5rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: var(--global-text-color-light);
+  }
+
+  .talk-body {
+    min-width: 0;
+  }
+
+  .talk-title {
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  .talk-meta {
+    font-size: 0.9rem;
+    color: var(--global-text-color-light);
+    margin-top: 0.15rem;
+  }
+
+  .talk-links {
+    margin-top: 0.4rem;
+
+    a.btn {
+      color: var(--global-text-color);
+      border: 1px solid var(--global-text-color);
+      padding: 0.2rem 0.75rem;
+      margin: 0.25rem 0 0;
+      font-size: 0.8rem;
+      border-radius: 4px;
+      text-transform: none;
+      transition: all 0.15s ease;
+
+      &:hover {
+        color: var(--global-theme-color);
+        border-color: var(--global-theme-color);
+        background-color: color-mix(in srgb, var(--global-theme-color) 5%, transparent);
+      }
+    }
+  }
+}
+
+// Publication thumbnails and plain-language summaries (_layouts/bib.liquid)
+.publications ol.bibliography li {
+  .pub-thumb {
+    padding-right: 0;
+
+    .preview {
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border: 1px solid var(--global-divider-color);
+      margin-top: 0.2rem;
+    }
+  }
+
+  .pub-tldr {
+    font-size: 0.9rem;
+    line-height: 1.45;
+    color: var(--global-text-color-light);
+    margin: 0.15rem 0 0.25rem;
+  }
+}
+
+// Publications page: search box and the two filter dropdowns on one line
+// (_includes/bib_search.liquid); the dropdowns wrap below the box on phones.
+.bibsearch-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: stretch;
+  gap: 0.5rem;
+
+  .bibsearch-input-wrapper {
+    flex: 1 1 260px;
+    max-width: 440px;
+  }
+}
+
+.pub-filter-selects {
+  display: flex;
+  flex: 1 1 300px;
+  min-width: 0;
+  gap: 0.5rem;
+
+  .pub-filter-select {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
+
+.pub-filter-select {
+  font-size: 0.9rem;
+  min-height: calc(1.5rem + 22px); // the search box: 24px of text, 10px padding, 1px border
+  padding: 10px 2.25rem 10px 12px;
+  // Own caret, 12px in from the border; the native one sat against it.
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%236b6b6b' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px 8px;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 8px;
+  background-color: var(--global-bg-color);
+  color: var(--global-text-color);
+  cursor: pointer;
+
+  &.active {
+    border-color: var(--global-theme-color);
+    color: var(--global-theme-color);
+  }
+
+  html[data-theme="dark"] & {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a0a0a0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  }
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--global-theme-color);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--global-theme-color) 15%, transparent);
+  }
+}
+
+.pub-filter-status {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.pub-filter-reset {
+  background: none;
+  border: none;
+  padding: 0;
+  font-size: 0.8rem;
+  color: var(--global-theme-color);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.pub-filter-empty {
+  margin: 1rem 0 0;
+  font-size: 0.9rem;
+  color: var(--global-text-color-light);
+}
+
+// Phones: thumbnails would push the title below the fold; hide them.
+@media (max-width: 575.98px) {
+  .publications ol.bibliography li .pub-thumb {
+    display: none;
+  }
+}
+
+// The CV keeps its compact list style.
+.cv-publications {
+  .pub-thumb,
+  .pub-tldr {
+    display: none !important;
+  }
+
+  ol.bibliography li .col-sm-10 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+// Publication lists: thumbnails and TL;DRs belong to the Selected list. Elsewhere every entry
+// gets the full width so the titles line up.
+.post article ~ .publications ol.bibliography {
+  .pub-thumb,
+  .pub-tldr {
+    display: none;
+  }
+
+  .col-sm-10 {
+    flex: 0 0 100%;
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 576px) {
+  .publications ol.bibliography li {
+    padding-left: 0;
+  }
+
+  .publications ol.bibliography .col-sm-10 {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+// Altmetric donuts (publication lists): a fixed 36px slot centered on the DOI/Scholar pills, so
+// rows don't jump when the badge arrives, and the donut fades in once its image has loaded
+// (assets/js/site.js adds .is-loaded). In dark mode the white disc behind the score also waits
+// for the image, so no blank white circle shows while it loads.
+.publications .links .altmetric-embed,
+.publications .links .altmetric-lazy {
+  display: inline-block;
+  width: 36px;
+  height: 36px;
+  margin-left: 4px;
+  vertical-align: middle;
+  line-height: 0;
+
+  img {
+    width: 36px !important;
+    height: 36px !important;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+
+  img.is-loaded {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .publications .links .altmetric-embed img {
+    transition: none;
+  }
+}
+
+html[data-theme="dark"] {
+  .altmetric-embed img {
+    background-color: transparent;
+  }
+
+  .altmetric-embed img.is-loaded {
+    background-color: #ffffff;
+  }
+}
+
+// Publications: Josh's part in a consortium paper; the author toggle is a real button.
+.publications ol.bibliography li {
+  .pub-contribution {
+    font-size: 0.85rem;
+    line-height: 1.45;
+    margin: 0.1rem 0 0.25rem;
+  }
+
+  .author button.more-authors {
+    font: inherit;
+    padding: 0;
+    background: none;
+    border: 0;
+    border-bottom: 1px dashed var(--global-text-color-light);
+    color: var(--global-text-color-light);
+    cursor: pointer;
+    text-align: left;
+
+    &:hover {
+      color: var(--global-text-color);
+      border-bottom-color: var(--global-text-color);
+    }
+  }
+
+  // Long author lists are joined with non-breaking spaces; let them wrap on narrow screens.
+  .author {
+    overflow-wrap: anywhere;
+  }
+}
+
+.bibsearch-count:empty {
+  margin-top: 0;
+}

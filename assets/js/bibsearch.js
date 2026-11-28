@@ -2,7 +2,8 @@ import { highlightSearchTerm } from "./highlight-search-term.js";
 
 // Publications page: text search (kept in the URL hash, as in upstream al-folio)
 // plus two dropdowns, "show" (selected papers, or first or co-first authorship)
-// and "theme", kept in the query string (e.g. ?show=first&theme=diabetes).
+// and "theme", kept in the query string (e.g. ?show=first&theme=diabetes). A journal filter
+// (?journal=Nature) has no dropdown: the homepage journal chips link to it.
 // Each entry carries its filter data on a hidden .pub-filter-data span from
 // _layouts/bib.liquid.
 document.addEventListener("DOMContentLoaded", function () {
@@ -26,17 +27,20 @@ document.addEventListener("DOMContentLoaded", function () {
   const countedTotal = items.filter(isCounted).length;
 
   // Start from the query string, ignoring values the dropdowns don't offer.
-  const state = { show: "", theme: "" };
+  const state = { show: "", theme: "", journal: "" };
   const params = new URLSearchParams(window.location.search);
   Object.entries(selects).forEach(([key, el]) => {
     const value = params.get(key);
     if (value && Array.from(el.options, (o) => o.value).includes(value)) state[key] = value;
   });
+  const journals = new Set(items.map((li) => dataOf(li).journal).filter(Boolean));
+  if (journals.has(params.get("journal"))) state.journal = params.get("journal");
 
   const matchesFilters = (li) => {
     const d = dataOf(li);
     if (state.show === "selected" && d.selected !== "true") return false;
     if (state.show === "first" && d.role !== "first") return false;
+    if (state.journal && d.journal !== state.journal) return false;
     if (state.theme) {
       const themes = (d.themes || "").split(/\s+/).filter(Boolean);
       if (state.theme === "other" ? themes.length > 0 : !themes.includes(state.theme)) return false;
@@ -71,6 +75,15 @@ document.addEventListener("DOMContentLoaded", function () {
     } else if (searchTerm && !CSS.highlights) {
       items.forEach((li) => li.innerText.toLowerCase().includes(searchTerm) || textMisses.add(li));
     }
+    // The visible text shows a short author list and no abstract: also match the full author
+    // list, journal and summary carried on each entry, and its collapsed abstract.
+    if (searchTerm) {
+      textMisses.forEach((li) => {
+        const abstract = li.querySelector(".abstract.hidden");
+        const extra = (dataOf(li).search || "") + " " + (abstract ? abstract.textContent : "");
+        if (extra.toLowerCase().includes(searchTerm)) textMisses.delete(li);
+      });
+    }
 
     // The count matches the page header: entries with counted = {false} in papers.bib (the
     // thesis) are listed but not counted (D-019).
@@ -91,11 +104,12 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     });
 
-    const filtering = Boolean(searchTerm || state.show || state.theme);
+    const filtering = Boolean(searchTerm || state.show || state.theme || state.journal);
     if (countEl) {
+      // The element stays in the page (empty when idle) so screen readers announce the first change.
       const extra = uncountedVisible ? `, plus the PhD thesis` : "";
-      countEl.textContent = `Showing ${visible} of ${countedTotal} publications${extra}`;
-      countEl.hidden = !filtering;
+      const where = state.journal ? ` in ${state.journal}` : "";
+      countEl.textContent = filtering ? `Showing ${visible} of ${countedTotal} publications${where}${extra}` : "";
     }
     if (resetBtn) resetBtn.hidden = !filtering;
     if (emptyEl) emptyEl.hidden = !(filtering && visible + uncountedVisible === 0);
@@ -140,10 +154,11 @@ document.addEventListener("DOMContentLoaded", function () {
   if (resetBtn) {
     resetBtn.addEventListener("click", function () {
       clearSearch();
-      state.show = state.theme = "";
+      state.show = state.theme = state.journal = "";
       syncControls();
       syncUrl();
       apply();
+      searchInput.focus();
     });
   }
 

@@ -19,6 +19,8 @@ horizontal: false
   </a>
   {% assign categorized_projects = site.projects | where: "category", category %}
   {% assign sorted_projects = categorized_projects | sort: "importance" %}
+  {% comment %} Work cards run newest first; importance counts up with time. {% endcomment %}
+  {% if category == "work" %}{% assign sorted_projects = sorted_projects | reverse %}{% endif %}
   <!-- Generate cards for each project -->
   {% if page.horizontal %}
   <div class="container">
@@ -29,7 +31,7 @@ horizontal: false
     </div>
   </div>
   {% else %}
-  <div class="row row-cols-1 row-cols-md-3">
+  <div class="row row-cols-1 row-cols-md-3{% if category == "fun" %} projects-compact{% endif %}">
     {% for project in sorted_projects %}
       {% include projects.liquid %}
     {% endfor %}

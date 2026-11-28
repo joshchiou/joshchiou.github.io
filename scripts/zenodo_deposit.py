@@ -6,9 +6,9 @@ the PDF, and prints the draft URL. Review the draft on zenodo.org and click
 Publish yourself; published records can be versioned but not deleted.
 
 Usage:
-    python3 scripts/zenodo_deposit.py docs/talks/festival-of-genomics-2025.zenodo.json slides.pdf
-    python3 scripts/zenodo_deposit.py META.json slides.pdf --dry-run    # print the request only
-    python3 scripts/zenodo_deposit.py META.json slides.pdf --sandbox    # use sandbox.zenodo.org
+    pixi run -e data python scripts/zenodo_deposit.py docs/talks/festival-of-genomics-2025.zenodo.json slides.pdf
+    pixi run -e data python scripts/zenodo_deposit.py META.json slides.pdf --dry-run    # print the request only
+    pixi run -e data python scripts/zenodo_deposit.py META.json slides.pdf --sandbox    # use sandbox.zenodo.org
 
 Requires ZENODO_TOKEN: a personal access token with the deposit:write scope
 (leave deposit:actions off so this token cannot publish).
@@ -20,10 +20,7 @@ import os
 import sys
 from pathlib import Path
 
-try:
-    import requests
-except ImportError:
-    sys.exit("requests not installed. Run: pip install requests")
+import requests
 
 
 def main():

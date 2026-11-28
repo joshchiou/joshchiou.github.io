@@ -42,11 +42,25 @@ Customized fork of [al-folio](https://github.com/alshedivat/al-folio). Content l
 - `_data/cycling_*.json`: from Apple Health via `scripts/cycling_data.py` (docs/cycling-data.md)
 - `_data/travel_countries.yml`, `_data/travel_cities.yml`: from the Timeline script, then hand-edited
 
-Template-level files (`_sass/`, `assets/libs/`, `_layouts/`, `_includes/`) are mostly upstream
+Template-level files (`_sass/`, `_layouts/`, `_includes/`) are mostly upstream
 al-folio. Customized ones: `_layouts/bib.liquid` (thumbnails, TL;DRs, badges), `_layouts/page.liquid`
 (image credit line), `_layouts/about.liquid`, `_includes/head.liquid` (JSON-LD, Google verification),
 `_includes/metadata.liquid` (page titles, `og_image`), `_includes/publication_meta.liquid`, and the
-new includes `research_themes.liquid`, `talks.liquid`, `press.liquid`.
+new includes `research_themes.liquid`, `talks.liquid`, `press.liquid`, `scripts.liquid`.
+
+**Styles:** the site's own Sass is in `_sass/site/`, one partial per page or component (tokens,
+global, cards, home, publications, code, cv, one per project page, print, icons); `_sass/_custom.scss`
+is only the import list, and its order matters. `_base.scss` is upstream al-folio as released.
+
+**Scripts:** `_includes/scripts.liquid` loads everything, deferred: jQuery and Bootstrap from
+`assets/js/` (so the menu works without the CDN), the libraries a page lists in front matter
+(`libs: [echarts]`), `assets/js/site.js` (code every page runs), then the page's own files
+(`scripts: [cycling]` loads `assets/js/pages/cycling.js`). Write new code in those files, not
+inline, so it is cache-busted. The Ctrl+K palette and its index (`assets/js/search-data.js`) load
+on first use.
+
+**Icons:** no icon fonts. `<i class="fa-solid fa-dna">`, `ti ti-*` and `ai ai-*` classes draw SVG
+glyphs listed in `_data/icons.yml`; a new icon needs an entry there (`tests/test_frontend.py` checks).
 
 ## Tagline
 
@@ -56,34 +70,52 @@ Places to update together when role/focus changes:
 2. `_config.yml` description (meta tag)
 3. `_includes/head.liquid` JSON-LD `jobTitle` and WebSite `description`
 4. `_data/cv.yml` current role (add a `roles` entry, keep the previous one)
-5. `assets/img/og-image.svg` (social preview), then `python3 scripts/render_og_image.py`
+5. `assets/img/og-image.svg` (social preview), then `pixi run -e figures python scripts/render_og_image.py`
    to regenerate `og-image.png` (set `CHROMIUM_PATH` if Playwright's browser isn't installed)
 
 ## Build
 
+Every tool comes from a lockfile: Ruby, Node, and Python from `pixi.lock` (environments in
+`pixi.toml`), gems from `Gemfile.lock`, PurgeCSS and Prettier from `package-lock.json`. No
+`pip install`, no global npm packages.
+
 ```bash
-bundle install          # first time only
-bundle exec jekyll serve # local dev at http://localhost:4000
-bundle exec jekyll build --strict_front_matter  # production build check
+pixi run -e ci bundle config set --local path vendor/bundle   # once, as CI does
+pixi run -e ci bundle install      # first time, and after Gemfile changes
+pixi run -e ci npm ci              # first time, and after package.json changes
+pixi run -e ci bundle exec jekyll serve                     # local dev at http://localhost:4000
+pixi run -e ci bundle exec jekyll build --strict_front_matter  # production build check
 # "invalid byte sequence in US-ASCII" from bibtex-ruby: export LANG=C.UTF-8 LC_ALL=C.UTF-8 first
-python3 scripts/check_site.py && python3 scripts/check_sri.py  # numbers and CDN hashes
-python3 -m pytest tests  # unit and browser tests (after `npx purgecss -c purgecss.config.js`)
+pixi run -e ci npx purgecss -c purgecss.config.js   # the deploy ships purged CSS; test that
+pixi run -e ci python scripts/check_site.py         # every number against its source file
+pixi run -e ci python -m pytest tests               # unit and browser tests
+pixi run -e data python scripts/check_sri.py        # CDN integrity hashes
 ```
 
-All three run in the "Site checks" workflow on every PR and weekly; `check_site.py` also runs in
-`deploy.yml` before deploying. See "Automation" in docs/site-guide.md. Publication counts come from `papers.bib` at build time (`_plugins/publication-stats.rb`,
+Environments: `site` (Jekyll), `data` (data and check scripts), `ci` (build, checks, tests, CV
+PDF), `figures` (card art, image prep), `scholar-local` (the `scholarly` fallback), `dev`
+(`actionlint`). The "Build, check, and deploy" workflow (`deploy.yml`) builds once with
+`--strict_front_matter`, runs `check_site.py`, the tests (browser tests on the purged CSS), and an
+offline link check on that build, then deploys exactly that build; on PRs it stops after the
+checks. `check_sri.py` and `check_preprints.py` call outside services, so they run weekly in
+"External checks" instead of on PRs. See "Automation" in docs/site-guide.md. Publication counts come from `papers.bib` at build time (`_plugins/publication-stats.rb`,
 top journals listed in `top_journals` in `_config.yml`); never hardcode a count in a template.
 
-Or with Docker (recommended, since it matches CI):
+Or with Docker, which builds this repo's `Dockerfile` (Ruby 3.3 and `Gemfile.lock`, as in CI;
+ImageMagick comes from Debian rather than `pixi.lock`):
 
 ```bash
 docker compose up
 ```
 
+**Scripts:** flat files in `scripts/`, run as `python scripts/<name>.py`. Shared code lives in
+`scripts/sitelib/` (paths, the one BibTeX reader, data files, HTTP with retries, opening a PR);
+the GitHub, ORCID, and Scholar ids come from `_config.yml`.
+
 **CV PDF:** `assets/pdf/CV.pdf` is not committed. The deploy workflow renders `/cv/` to PDF with
 `scripts/build_cv_pdf.py` (Playwright + Chromium), so it always matches `_data/cv.yml`. Print layout
-lives in the `@media print` block of `_sass/_custom.scss`. To preview locally after a build:
-`python3 scripts/build_cv_pdf.py --out ~/CV.pdf` (set `CHROMIUM_PATH` if needed).
+lives in `_sass/site/_print.scss`. To preview locally after a build:
+`pixi run -e ci python scripts/build_cv_pdf.py --out ~/CV.pdf` (set `CHROMIUM_PATH` if needed).
 
 ## Data pipelines
 
@@ -106,17 +138,23 @@ the export itself.
 **Scholar stats** (citations, h-index, i10-index): `scripts/update_scholar.py` via `.github/workflows/update-scholar.yml` (weekly).
 Google Scholar blocks GitHub Actions runners, so the workflow reads the profile through SerpAPI
 (Google Scholar Author API) using the `SERPAPI_KEY` repo secret; the free plan covers a weekly
-run. Without the key the script falls back to `scholarly` (needs `bibtexparser<2`), which only
+run. Without the key the script falls back to `scholarly` (`pixi run -e scholar-local`), which only
 works off CI. On a failed fetch the script exits non-zero and leaves `_data/scholar_stats.json`
-unchanged, so a red run means stale numbers.
+unchanged, so a red run means stale numbers. A lower count than last week is written as
+Scholar reports it (Scholar merges duplicate records), with a warning in the run log. The GitHub
+stats script follows the same rule: any failed request fails the run and writes nothing.
 
 **Refresh chain:** the Scholar, GitHub stats, and Add Ride workflows push with `GITHUB_TOKEN`, which
 doesn't trigger push-based workflows, so `deploy.yml` also runs on `workflow_run` after each of
 them succeeds. New data workflows that should update the live site must be added to that list.
+Each data workflow runs `check_site.py` on the new data before it pushes. Add Ride has no
+concurrency group (GitHub would drop all but the newest pending ride); each run adds its ride to
+the latest master and, if another run pushed first, fetches and adds it again.
 
 **New publications:** `scripts/update_publications.py` (weekly) opens a PR with ORCID works whose
 DOI and title aren't already in `papers.bib` or `scripts/publication_ignore.txt`, and skips the
-week while an earlier one is still open. Preprint versions with different titles still appear: to
+week while an earlier one is still open. PRs opened by a workflow start no PR checks, so the
+script dispatches the build-and-check workflow on the PR branch (`scripts/sitelib/gitpr.py`). Preprint versions with different titles still appear: to
 reject one, close the PR and add its DOI to the ignore list so it doesn't come back. Needs repo setting "Allow GitHub Actions to create and approve
 pull requests" (Settings → Actions → General).
 
@@ -153,16 +191,16 @@ The Festival of Genomics 2025 deck is **on hold** (Josh, Oct 2026): do not uploa
 
 ## Don't touch unless re-templating
 
-- `_sass/`: al-folio CSS (upstream, with earlier customizations in `_base.scss`, `_cv.scss`,
-  `_projects.scss`). Put new site-specific styles in `_sass/_custom.scss`, which is imported last.
-- `assets/libs/`: vendored JS libraries
+- `_sass/*.scss`: al-folio CSS (upstream; `_cv.scss` and `_themes.scss` keep older edits). Put
+  site styles in the matching `_sass/site/` partial.
 - `_config.yml` third_party_libraries block: library versions and integrity hashes. If you must
   change one, run `scripts/check_sri.py`; a wrong hash silently disables the library.
 - `theme.js` is deferred, so inline scripts must read `data-theme` from `<html>` (set by the inline
   snippet in `head.liquid`) instead of calling `determineComputedTheme()` (D-016).
-- `bin/`: CI scripts (upstream)
-- `assets/js/search/ninja-action.min.js` is vendored but carries two commented site fixes (long
-  Ctrl+K titles overflowed); reapply them if the search library is ever updated.
+- `bin/entry_point.sh`: the Docker container's start script (upstream)
+- `assets/js/search/` is the vendored ninja-keys palette with commented site fixes in
+  `ninja-action.min.js` (long titles), `ninja-keys.min.js` (screen-reader roles, "No results") and
+  `ninja-header.min.js` (input label); reapply them if the library is ever updated.
 
 ## Project card images
 

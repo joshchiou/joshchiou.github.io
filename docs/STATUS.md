@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-11-22 · branch `claude/keen-curie-wsfpjj` (17 commits, pushed, not merged)_
+_Last updated: 2026-11-28 · branch `site-review-2026-11` (uncommitted, not pushed)_
 
 The one-page handoff: what is true right now, what is waiting on whom, and where the detail
 lives. Rewritten in place at the end of each working session; history is in git and in
@@ -14,49 +14,51 @@ joshchiou.github.io. Start at [`../CLAUDE.md`](../CLAUDE.md), then
 
 ## 2. Current state
 
-- **What is live** is the last `deploy.yml` build from `master`, at `7b0d707` (a Scholar stats
-  update). Nothing from the 2026-11-22 session is live: it is all on `claude/keen-curie-wsfpjj`,
-  pushed, with no PR opened.
-- **Josh's taste, learned the hard way this session:** he likes the site's visuals as they are.
-  Conceptual SVGs on the research cards, dark-mode dimming of figures, and a redrawn social card
-  were all built and reverted. Paper figures stay; ask before restyling any figure or photo
-  ([D-023](DECISIONS.md#d-023-the-homepage-research-cards-keep-the-paper-figures),
-  [D-025](DECISIONS.md#d-025-figures-photos-and-the-social-card-stay-as-designed)).
-- **On the branch:**
-  - Homepage: stats animate only in a visible tab and always end on the real number; one CTA row
-    (Publications, CV, PDF); news leaves out the Home Assistant PR, keeps r-mmrm.
-  - Publications: "Showing X of 39 publications" (the thesis was the 40th); search filters on the
-    first keystroke; dropdown caret spaced from the border; Altmetric donuts in a fixed 36px slot
-    that fades in.
-  - Theme: toggle icons at 1.2rem; switches are instant
-    ([D-027](DECISIONS.md#d-027-theme-switches-are-instant)), which also fixes the /news/ dark
-    flash; dark scrollbars; Ctrl+K titles no longer overflow (two fixes in the vendored
-    `ninja-action.min.js`).
-  - Cycling: all-time tiles labeled; 2026 line by day as of the last ride
-    ([D-024](DECISIONS.md#d-024-the-cycling-projection-is-by-day-as-of-the-last-ride)); today line
-    at the current month; unlogged months empty, not 0.
-  - Travel: French Guiana no longer lit with France; map loading placeholder; hint wrapping; empty
-    Photos heading hidden.
-  - Code page without star/follower/repo tiles
-    ([D-026](DECISIONS.md#d-026-the-code-page-and-homepage-lead-with-work-not-activity-counts)).
-  - Cocktails: new **Bars** section, nine bars from `_data/cocktail_bars.yml`; odd last card
-    centered. Claire: descriptive alt text.
-  - Social card: headshot with name and title on white, no numbers (`og-image.svg`,
-    `render_og_image.py` embeds `prof_pic.jpg`).
-  - SEO and a11y: 404 noindex; verification file out of the sitemap; skip link; `og:image` size
-    and alt tags; CV print shows "more authors" as plain text.
-- **Checked:** 75 tests and `check_site.py` pass; axe-core finds no serious or critical issues on
-  any page in either theme; no page scrolls sideways at 375, 768, or 1440px; every page has a
-  unique title, description, canonical URL, and Open Graph tags. Not run: `check_sri.py` (jsDelivr
-  blocked in the sandbox). Not seen: live Altmetric badges and Google Maps (both blocked).
-- **Scholar stats:** 9,024 citations, h-index 28 (`_data/scholar_stats.json`, 2026-11-18).
-- **Cycling data** stops at 2026-09-10 (`check_site.py` warns: 73 days without a ride).
+- **What is live** is the last `deploy.yml` build from `master`, at `aec19e1` (a Scholar stats
+  update). Nothing from the 2026-11-28 session is live: it is all uncommitted in the working tree
+  on `site-review-2026-11`. Josh has not yet asked for a commit or a pull request.
+- **This session** ran a reader review (six cold readers, accessibility, backend, front end),
+  decided every finding on a mock-up, and built the result:
+  - Reader-facing changes and what was declined:
+    [D-028](DECISIONS.md#d-028-november-2026-reader-review).
+  - Dependencies, workflows, and scripts:
+    [D-029](DECISIONS.md#d-029-one-pixi-environment-one-workflow-from-build-to-deploy).
+  - Styles, scripts, and icons:
+    [D-030](DECISIONS.md#d-030-site-styles-and-scripts-are-organized-by-page-icons-are-svg-masks).
+- **Checked on the final tree:** a strict build, PurgeCSS, `check_site.py`, Prettier, and 179 tests
+  (50 script tests in the pixi `ci` environment; 129 browser and site tests, 2 skipped). The
+  browser tests ran with the Chromium already on the instance, because Playwright's browser in the
+  pixi environment lacks a system library here; on GitHub the workflow installs it.
+- **Not checked:** none of the rewritten workflows has run on GitHub. The first push will be the
+  first run of the pixi install, the gem cache, `playwright install`, the link check, and the
+  deploy step. The Docker image was not built.
+- **Open pull request #79** (from the "Enrich Publication Metadata" workflow, run at Josh's
+  request) adds abstracts, PubMed ids, and PDF links to 37 papers. Merging it adds "Abstract" and
+  "PDF" buttons to those entries and makes abstracts searchable. It touches `papers.bib`, which
+  this branch also edits in two places.
+- **Local builds work on the Lilly instance** through pixi with Artifactory mirrors (see D-029).
+  A build takes about 10 seconds.
+- **Speed** ([D-031](DECISIONS.md#d-031-fonts-and-styles-come-from-the-site-badges-and-pages-load-when-needed)),
+  on a throttled phone profile: layout shift is 0 on every page except cycling (0.045); the
+  homepage went from 45 to 29 requests, /publications/ from 97 to 31 requests and from 2.2 MB to
+  0.8 MB, cycling from 4.9 MB to 2.1 MB.
+- **Also on the branch:** pull request #79's abstracts (merged to master and live), PurgeCSS 9.1.0,
+  Node 22 in every workflow, nokogiri 1.19.7 and activesupport 8.1.4.1 (newer than Dependabot's
+  #75 and #76, which this supersedes; #77's loofah is no longer a dependency), and a monthly
+  `update-pixi-lock.yml`.
+- **A mistake to know about:** a local test of `update_pixi_lock.py` opened pull request #80 and
+  dispatched the old "Deploy site" workflow on its branch. The run was cancelled before its deploy
+  job started, the pull request was closed, and the branch was deleted. The script now needs
+  `--pr` to open anything.
+- **Scholar stats:** 9,077 citations, h-index 28 (`_data/scholar_stats.json`, 2026-11-25).
+- **Cycling data** stops at 2026-09-10 (`check_site.py` warns: 79 days without a ride). The year
+  line no longer says "on pace" while the log is more than 30 days old.
 
 ## 3. Settled decisions
 
-The full append-only log, D-001 to D-027, is [`DECISIONS.md`](DECISIONS.md). D-001 to D-013 were
-settled on 2026-10-03, D-014 to D-021 on 2026-10-04, D-022 on 2026-11-03, and D-023 to D-027 on
-2026-11-22.
+The full append-only log, D-001 to D-031, is [`DECISIONS.md`](DECISIONS.md). D-001 to D-013 were
+settled on 2026-10-03, D-014 to D-021 on 2026-10-04, D-022 on 2026-11-03, D-023 to D-027 on
+2026-11-22, and D-028 to D-031 on 2026-11-28.
 
 | #     | Decision                                                                                          | Ref                                                                                                       |
 | ----- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
@@ -87,50 +89,60 @@ settled on 2026-10-03, D-014 to D-021 on 2026-10-04, D-022 on 2026-11-03, and D-
 | D-025 | Figures, photos, and the social card stay as designed (dimming and new card reverted)             | [D-025](DECISIONS.md#d-025-figures-photos-and-the-social-card-stay-as-designed)                           |
 | D-026 | Code page and homepage news lead with work, not activity counts                                   | [D-026](DECISIONS.md#d-026-the-code-page-and-homepage-lead-with-work-not-activity-counts)                 |
 | D-027 | Theme switches are instant (no 750 ms fade)                                                       | [D-027](DECISIONS.md#d-027-theme-switches-are-instant)                                                    |
+| D-028 | Reader review: what changed on the pages and what Josh declined                                   | [D-028](DECISIONS.md#d-028-november-2026-reader-review)                                                   |
+| D-029 | pixi for all dependencies; one workflow builds, checks, and deploys                               | [D-029](DECISIONS.md#d-029-one-pixi-environment-one-workflow-from-build-to-deploy)                        |
+| D-030 | Styles and scripts by page; icons as SVG masks; menu button below 768 px                          | [D-030](DECISIONS.md#d-030-site-styles-and-scripts-are-organized-by-page-icons-are-svg-masks)             |
+| D-031 | Fonts and MDB styles served from the site; lazy Altmetric badges; prefetch on hover               | [D-031](DECISIONS.md#d-031-fonts-and-styles-come-from-the-site-badges-and-pages-load-when-needed)         |
 | n/a   | Handoff docs follow the `handoff` skill: this file rewritten in place, `DECISIONS.md` append-only | [`.claude/handoff-inputs.md`](../.claude/handoff-inputs.md)                                               |
 
 ## 4. Open items (ranked by impact)
 
-1. **Cocktail page redesign (next session).** Josh wants unique drinks featured instead of the
-   five classics (Negroni, Manhattan, Paper Plane, Jungle Bird, Saturn). Ask him for his own or
-   favorite unusual drinks with specs and a line each; the gallery's "Claire's Cocktails" photos
-   show bottles, not recipes, so nothing can be read from them. Proposed: keep the classics as one
-   short "go-to classics" line. The Bars cards (`_data/cocktail_bars.yml`) have factual notes from
-   press coverage; only Picinin's is in Josh's words, so ask for a line per bar. Google Maps is
-   blocked in the sandbox, so his reviews can't be read; Néroli's coverage is mostly sponsored.
-2. **Review and merge `claude/keen-curie-wsfpjj`** (owner). After merging: check one Altmetric
-   badge on /publications/ in both themes, and re-scrape the homepage in LinkedIn's Post
-   Inspector so it shows the new social card.
-   - **Proposed, waiting on Josh's go-ahead:** a Talks section (`date`, `type`, `session`,
-     `project` fields in `cv.yml`, under /publications/ rather than a new nav item); compact
-     social links in subpage footers; a quieter stats row in the hero. A pronoun-free third-person
-     bio was drafted in chat; Josh hasn't placed it anywhere.
-   - **Left alone on purpose:** dark-mode figure softening, headshot framing, research-card
-     graphics (D-023, D-025). Josh plans to swap in a sharper headshot; re-run
-     `scripts/render_og_image.py` after he does.
-3. **Set up the ride Shortcut and its GitHub token** (owner only), following
-   [`cycling-data.md`](cycling-data.md). No ride since 2026-09-10 has been imported, so the cycling
-   page's "this year" numbers are as of that date. The `STRAVA_*` repo secrets can be deleted.
-4. **Revoke the Zenodo token that was pasted into an earlier chat** (owner only). Create a new
+1. **Commit, push, and open a pull request for `site-review-2026-11`** (waiting on Josh's word).
+   Watch the first run of "Build, check, and deploy" closely: nothing in `.github/workflows/` has
+   run since it was rewritten. After the deploy, check one Altmetric badge on /publications/ in
+   both themes and open the Ctrl+K search once.
+2. **Regenerate the Artifactory identity token** (owner only). It was printed into the 2026-11-28
+   session transcript by mistake.
+3. **Close Dependabot pull requests #75 to #77** once this branch is merged; it carries newer
+   versions of the same gems.
+4. **Judgment calls from the backend work, for Josh to overrule if he disagrees:** a deleted or private featured repo now fails the
+   GitHub stats run; a drop in Scholar citations is written with a warning; `osx-arm64` added to
+   the pixi platforms.
+5. **Cocktail page redesign.** Josh wants unique drinks featured instead of the five classics
+   (Negroni, Manhattan, Paper Plane, Jungle Bird, Saturn). Ask him for his own or favorite unusual
+   drinks with specs and a line each. The Bars cards (`_data/cocktail_bars.yml`) have factual notes
+   from press coverage; only Picinin's is in Josh's words, so ask for a line per bar.
+6. **Set up the ride Shortcut and its GitHub token** (owner only), following
+   [`cycling-data.md`](cycling-data.md). No ride since 2026-09-10 has been imported. The
+   `STRAVA_*` repo secrets can be deleted.
+7. **Revoke the Zenodo token that was pasted into an earlier chat** (owner only). Create a new
    one with `deposit:write` scope and store it as `ZENODO_TOKEN` in the environment settings,
    never in chat.
-5. **PR #49 is waiting on Josh.** It conflicts with `scripts/update_scholar.py`, which no longer
-   counts papers (D-014), and touches the same data scripts as #53 and #58. Leave it alone unless
-   Josh asks.
-6. **When the SURMOUNT-5 proteomics paper is published**, follow the checklist under "Pending" in
-   [`site-guide.md`](site-guide.md).
-7. **Talk decks stay offline until cleared**
-   ([D-003](DECISIONS.md#d-003-talk-slides-go-to-zenodo-and-only-with-employer-clearance)). The
-   EASD 2026 deck is not cleared; the Festival of Genomics 2025 deck is on hold.
-8. **Stale branches on GitHub** (owner to delete, or say the word). Merged: `claude/director-easd-update`,
-   `claude/docs-style`, `claude/figure-fetch`, `claude/fix-data-refresh`, `claude/lilly-colors`,
-   `claude/project-graphics`, `claude/scholar-serpapi`, `claude/vidra-preprint`. Closed PR #54:
-   `auto/new-publications-1790979034`. Not checked: `copilot/fix-doi-errors-in-publications`.
-   Keep `claude/personal-website-review-g4soy3`; it is PR #49's branch.
-9. **Owner checks from the content review:** reuse terms for the T1D and islet card figures
-   (non-CC-BY papers), and the Lilly card colors (D-008), which a reader could map to the drugs.
-10. **Polish not done:** the leftover card in the five-item code page repo grid, extra badge
-    colors, and the UCSD logo in dark mode.
+8. **PR #49 is waiting on Josh.** It touches data scripts that were reorganized in D-029, so it
+   will conflict more than before. Leave it alone unless Josh asks.
+9. **When the SURMOUNT-5 proteomics paper is published**, follow the checklist under "Pending" in
+   [`site-guide.md`](site-guide.md). The Lilly page's sentence about the dashboard ("open to peer
+   reviewers now and will be public after peer review") changes then too.
+10. **Talk decks stay offline until cleared**
+    ([D-003](DECISIONS.md#d-003-talk-slides-go-to-zenodo-and-only-with-employer-clearance)). The
+    EASD 2026 deck is not cleared; the Festival of Genomics 2025 deck is on hold.
+11. **Backend leftovers:** the `inspirehep-citations.rb` and `google-scholar-citations.rb` plugins
+    and the `classifier-reborn`, `unicode_utils`, and `jemoji` gems look unused; `.devcontainer/`
+    still uses the upstream image; `lhci` is unpinned; Dependabot does not update `pixi.lock`;
+    `broken-links.yml` still checks external links on every pull request; `.prettierignore` lists
+    the removed `_sass/font-awesome`; `_data/cycling_locations.yml` is unused.
+12. **Front-end leftovers:** MDB still loads from the CDN, so with the CDN blocked pages render
+    without its styles (they load and the menu works). The Mac "⌘ k" label and real screen-reader
+    output were not checked. The labeled Lilly figure uses matplotlib's default font, not Inter.
+13. **Stale branches on GitHub** (owner to delete, or say the word). Merged:
+    `claude/director-easd-update`, `claude/docs-style`, `claude/figure-fetch`,
+    `claude/fix-data-refresh`, `claude/lilly-colors`, `claude/project-graphics`,
+    `claude/scholar-serpapi`, `claude/vidra-preprint`. Closed PR #54:
+    `auto/new-publications-1790979034`. Not checked: `copilot/fix-doi-errors-in-publications`.
+    Keep `claude/personal-website-review-g4soy3`; it is PR #49's branch.
+14. **Owner checks from the content review:** reuse terms for the T1D and islet card figures
+    (non-CC-BY papers), and the Lilly card colors (D-008), which a reader could map to the drugs.
+    Josh plans to swap in a sharper headshot; re-run `scripts/render_og_image.py` after he does.
 
 ## 5. Known-stale documentation
 

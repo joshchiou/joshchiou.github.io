@@ -26,8 +26,8 @@ both.
 3. In the repo, preview, then import:
 
    ```bash
-   python3 scripts/cycling_data.py import-health ~/Downloads/export.zip --dry-run
-   python3 scripts/cycling_data.py import-health ~/Downloads/export.zip
+   pixi run -e data python scripts/cycling_data.py import-health ~/Downloads/export.zip --dry-run
+   pixi run -e data python scripts/cycling_data.py import-health ~/Downloads/export.zip
    ```
 
 4. Commit the three `_data/cycling_*.json` files and push (or open a PR).
@@ -89,8 +89,8 @@ In the **Shortcuts** app on the iPhone paired with the Watch:
 - Without riding: on github.com, **Actions** → **Add Ride** → **Run workflow**, and enter a
   start, end, distance, and unit by hand. That checks the GitHub side.
 - With the Shortcut: after a short ride, open the Shortcut from the Automation tab and tap the run
-  button, or just finish a real ride. A green **Add Ride** run on GitHub, then a **Deploy site**
-  run, means it worked. The cycling page footer shows the last ride's date.
+  button, or just finish a real ride. A green **Add Ride** run on GitHub, then a **Build, check, and
+  deploy** run, means it worked. The cycling page footer shows the last ride's date.
 
 ### Limits
 

@@ -5,12 +5,12 @@ one accent color, generous white space, and real figures from the work instead o
 
 ## Foundations
 
-- **Template.** al-folio. Upstream styles in `_sass/` stay untouched; every site-specific style
-  goes in `_sass/_custom.scss`, which is imported last. Each block there starts with a comment
-  naming what it styles.
+- **Template.** al-folio. Upstream styles in `_sass/` stay untouched; site styles go in the
+  `_sass/site/` partial for that page or component, imported last through `_sass/_custom.scss`.
+  Each block starts with a comment naming what it styles.
 - **Layout.** Content column max width 900px (`max_width` in `_config.yml`). Project-page prose
   is held to about 70 characters per line.
-- **Typeface.** Inter (Google Fonts) for everything, with system sans-serif fallbacks. Numbers that
+- **Typeface.** Inter for everything, served from `assets/fonts/` and preloaded (D-031), with system sans-serif fallbacks. Numbers that
   line up in columns (years, stats, counts) use tabular figures.
 - **Color.** One accent color, the theme color, used for links, focus rings, and hover states:
 
@@ -27,7 +27,9 @@ one accent color, generous white space, and real figures from the work instead o
   `assets/js/theme.js`), so dark styles key on `html[data-theme="dark"]`, not on the
   `prefers-color-scheme` media query. Check every change in both modes. `color-scheme` follows
   `data-theme`, so native scrollbars and form controls (including the Ctrl+K search modal) match.
-- **Icons.** Font Awesome, used sparingly (social links, buttons, the star on Selected). No emoji
+- **Icons.** Font Awesome glyphs (plus Tabler in the header and Academicons for CV, ORCID and
+  Scholar), used sparingly (social links, buttons, the star on Selected). They are SVGs in
+  `_data/icons.yml` drawn in the text color, not icon fonts; use the usual class names. No emoji
   in headings or body text; the travel page's country flags are the exception.
 
 ## Components

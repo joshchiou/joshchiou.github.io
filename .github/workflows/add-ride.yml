@@ -3,6 +3,11 @@ name: Add Ride
 # Receives a finished bike ride from the iPhone Shortcut (see docs/cycling-data.md) and adds it to
 # _data/cycling_rides.json. The Shortcut sends a repository_dispatch event of type "ride" with
 # client_payload {start, end, distance, unit}. deploy.yml redeploys after this succeeds.
+#
+# No concurrency group: GitHub keeps only one pending run per group, so a backlog of rides would
+# silently drop all but the newest. Instead every run adds its ride to the latest master and
+# pushes; if another run pushed first, it fetches and adds the ride again. Adding a ride twice
+# changes nothing, so the retry is safe.
 
 on:
   repository_dispatch:
@@ -23,9 +28,8 @@ on:
         required: true
         default: "mi"
 
-concurrency:
-  group: cycling-data
-  cancel-in-progress: false
+permissions:
+  contents: read
 
 jobs:
   add-ride:
@@ -35,24 +39,40 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
-
-      - name: Set up Python
-        uses: actions/setup-python@v7
         with:
-          python-version: "3.13"
+          ref: master
 
-      - name: Add the ride
+      - name: Set up pixi environment
+        uses: prefix-dev/setup-pixi@v0.11.3
+        with:
+          pixi-version: v0.84.2
+          environments: data
+          activate-environment: data
+          locked: true
+
+      - name: Add the ride, check the data, and push
         env:
           # Passed through the environment, never interpolated into the shell.
           PAYLOAD: ${{ github.event_name == 'repository_dispatch' && toJSON(github.event.client_payload) || toJSON(github.event.inputs) }}
-        run: python3 scripts/cycling_data.py add-shortcut
-
-      - name: Commit updated data files
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add _data/cycling_rides.json _data/cycling_stats.json _data/cycling_calendar.json
-          git diff --staged --quiet && exit 0
-          git commit -m "chore: add ride"
-          git pull --rebase origin "${GITHUB_REF_NAME}"
-          git push
+          for attempt in 1 2 3 4 5; do
+            git fetch origin master
+            git reset --hard origin/master
+            python scripts/cycling_data.py add-shortcut
+            git add _data/cycling_rides.json _data/cycling_stats.json _data/cycling_calendar.json
+            if git diff --staged --quiet; then
+              echo "Ride already recorded; nothing to push."
+              exit 0
+            fi
+            python scripts/check_site.py
+            git commit -m "chore: add ride"
+            if git push origin HEAD:master; then
+              exit 0
+            fi
+            echo "Push rejected (attempt $attempt); another run pushed first. Retrying on the new master."
+            sleep $((attempt * 5))
+          done
+          echo "Could not push after 5 attempts" >&2
+          exit 1

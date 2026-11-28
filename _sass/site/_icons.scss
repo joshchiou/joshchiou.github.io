@@ -1,0 +1,112 @@
+// Icons: the Font Awesome, Tabler and Academicons glyphs the site uses, drawn as CSS masks from the SVGs
+// in _data/icons.yml instead of three icon fonts. Each glyph takes the box the font glyph had: as wide
+// as the glyph, 1em tall, sitting on the baseline, and in the text color. Imported last, where the
+// icon font stylesheets used to be.
+@use "sass:list";
+@use "sass:math";
+
+/*! Icons: Font Awesome Free 6.6.0 (CC BY 4.0), Tabler Icons 3.0.1 (MIT), Academicons 1.9.5 (OFL 1.1); see _data/icons.yml */
+
+.fa-solid,
+.fa-regular,
+.fa-brands,
+.fas,
+.far,
+.fab,
+.ai {
+  display: var(--fa-display, inline-block);
+  font-style: normal;
+  font-variant: normal;
+  line-height: 1;
+  text-rendering: auto;
+}
+
+.ti {
+  font-style: normal;
+  font-weight: normal;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+}
+
+// Font Awesome sizes, as in its own stylesheet.
+.fa-2x {
+  font-size: 2em;
+}
+
+.fa-xs {
+  font-size: 0.75em;
+  line-height: 0.0833333337em;
+  vertical-align: 0.125em;
+}
+
+.fa-sm {
+  font-size: 0.875em;
+  line-height: 0.0714285718em;
+  vertical-align: 0.0535714295em;
+}
+
+.fa-lg {
+  font-size: 1.25em;
+  line-height: 0.05em;
+  vertical-align: -0.075em;
+}
+
+.fa-fw {
+  text-align: center;
+  width: 1.25em;
+}
+
+// The glyph box: 1em tall with the font's descent below the baseline. Negative margins shrink its
+// margin box to a point, and vertical-align puts that point at the middle of the text's content area
+// (0.363em above the baseline for Inter), so like a font glyph it never makes the line taller, even
+// with Font Awesome's tiny line-heights (fa-sm). An icon missing from _data/icons.yml draws nothing
+// (transparent fallback) rather than a filled square.
+$glyph-middle: 0.363em;
+
+@mixin glyph-box($descent) {
+  content: "";
+  display: inline-block;
+  height: 1em;
+  vertical-align: $glyph-middle;
+  margin: ($descent * 1em - 1em + $glyph-middle) 0 (-$descent * 1em - $glyph-middle);
+  background-color: currentColor;
+  // A background, so ask browsers to print it even with "background graphics" off.
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  -webkit-mask: var(--icon, linear-gradient(transparent, transparent)) no-repeat 0 0 / 100% 100%;
+  mask: var(--icon, linear-gradient(transparent, transparent)) no-repeat 0 0 / 100% 100%;
+}
+
+.fa-solid::before,
+.fa-regular::before,
+.fa-brands::before,
+.fas::before,
+.far::before,
+.fab::before,
+.ai::before {
+  @include glyph-box(0.125);
+}
+
+.ti::before {
+  @include glyph-box(0.1);
+}
+
+$aliases: (
+  fa-solid: fas,
+  fa-regular: far,
+  fa-brands: fab,
+);
+
+@each $classes, $icon in $icons {
+  $set: list.nth($classes, 1);
+  $name: list.nth($classes, 2);
+  $selector: ".#{$set}.#{$name}::before";
+  @if map-has-key($aliases, $set) {
+    $selector: "#{$selector}, .#{map-get($aliases, $set)}.#{$name}::before";
+  }
+  #{$selector} {
+    --icon: url("#{list.nth($icon, 4)}");
+    width: math.div(list.nth($icon, 1), list.nth($icon, 2)) * 1em;
+  }
+}

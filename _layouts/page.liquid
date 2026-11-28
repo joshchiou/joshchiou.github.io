@@ -28,7 +28,19 @@ layout: default
     {% endif %}
   </header>
 
+  {% if page.disclaimer %}
+    <p class="project-disclaimer">{{ page.disclaimer }}</p>
+  {% endif %}
+
   <article>
+    {% if page.figure %}
+      <figure class="project-figure{% if page.figure_wide %} project-figure--wide{% endif %}">
+        <img src="{{ page.figure | relative_url }}" alt="{{ page.figure_alt | escape }}" loading="lazy">
+        {% if page.img_credit %}
+          <figcaption>{{ page.img_credit }}</figcaption>
+        {% endif %}
+      </figure>
+    {% endif %}
     {{ content }}
   </article>
 
@@ -39,7 +51,7 @@ layout: default
     </div>
   {% endif %}
 
-  {% if page.img_credit %}
+  {% if page.img_credit and page.figure == null %}
     <p class="project-img-credit">Card image: {{ page.img_credit }}</p>
   {% endif %}
 </div>
