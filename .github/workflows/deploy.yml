@@ -1,7 +1,7 @@
 name: Build, check, and deploy
 
 # Builds the site once, runs every check on that build, and deploys exactly what was checked.
-# Checks: the data files and every number the pages show (check_site.py), unit tests, browser
+# Checks: formatting, the data files and every number the pages show (check_site.py), unit tests, browser
 # tests on the purged CSS that ships, and local links in the built HTML. PRs and dispatches on
 # other branches stop after the checks. Tools come from pixi.lock (Ruby, Node, Python) and
 # Gemfile.lock and package-lock.json.
@@ -32,8 +32,9 @@ permissions:
   contents: read
 
 concurrency:
-  # One deploy at a time, newest wins; PR runs are superseded by the next push to the PR.
-  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.ref || 'deploy' }}
+  # One deploy at a time, newest wins; PR runs are superseded by the next push to the PR. Check-only
+  # runs on other branches get their own group, so they never displace a pending deploy.
+  group: ${{ github.workflow }}-${{ (github.event_name == 'pull_request' || github.ref != 'refs/heads/master') && github.ref || 'deploy' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
@@ -52,7 +53,7 @@ jobs:
         uses: actions/checkout@v7
 
       - name: Set up pixi environment
-        uses: prefix-dev/setup-pixi@v0.11.3
+        uses: prefix-dev/setup-pixi@9936258fee697aff89b3fed6ca1f80a382ef694e # v0.11.3
         with:
           pixi-version: v0.84.2
           environments: ci
@@ -72,21 +73,15 @@ jobs:
           bundle install --jobs 4
           npm ci
 
+      - name: Check formatting
+        run: npx prettier --check .
+
       - name: Check data files
         run: python scripts/check_site.py
-
-      - name: Convert large images that have no WebP copy
-        run: |
-          find assets/img -type f \( -name "*.jpg" -o -name "*.jpeg" -o -name "*.png" \) -size +100k | while read -r img; do
-            if [ ! -f "${img%.*}.webp" ]; then
-              python scripts/prep_images.py "$(dirname "$img")" "$(dirname "$img")" --keep-names
-            fi
-          done
 
       - name: Build (strict front matter)
         env:
           JEKYLL_ENV: production
-          JEKYLL_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: bundle exec jekyll build --strict_front_matter
 
       - name: Check numbers on the built site
@@ -105,7 +100,7 @@ jobs:
         run: python -m pytest tests -v
 
       - name: Check local links in the built site
-        uses: lycheeverse/lychee-action@v2.9.0
+        uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           fail: true
           args: >-

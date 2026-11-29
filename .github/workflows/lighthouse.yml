@@ -28,7 +28,7 @@ jobs:
           node-version: "22"
 
       - name: Install Lighthouse CI
-        run: npm install -g @lhci/cli
+        run: npm install -g @lhci/cli@0.16.1
 
       - name: Run Lighthouse CI 🔦
         run: |

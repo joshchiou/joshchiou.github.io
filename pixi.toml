@@ -38,10 +38,6 @@ playwright = "1.60.*"
 [feature.test.tasks]
 test = "python -m pytest tests"
 
-# The deploy converts large JPGs and PNGs that have no WebP copy (scripts/prep_images.py).
-[feature.images.dependencies]
-pillow = "*"
-
 [feature.figures.dependencies]
 numpy = "*"
 matplotlib-base = "*"
@@ -67,7 +63,7 @@ site = ["site"]
 # parse_location_history.py, zenodo_deposit.py, check_site.py, check_sri.py, check_preprints.py.
 data = ["py"]
 # The build, check, and deploy job: build, every check, unit and browser tests, the CV PDF.
-ci = ["site", "py", "test", "images"]
+ci = ["site", "py", "test"]
 # Card art and image prep: render_*.py, prep_images.py.
 figures = ["py", "figures"]
 scholar-local = ["py", "scholarly"]

@@ -32,3 +32,9 @@ docs/talks/*.pdf
 *.key
 # pixi environments and local channel mirrors (pixi.toml and pixi.lock are committed)
 .pixi/
+# Photo originals for scripts/publish_images.sh carry EXIF data; only the resized copies are published
+assets/img/originals/
+# Local secrets and per-machine agent settings
+.env
+.claude/settings.local.json
+.lighthouseci/
