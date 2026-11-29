@@ -312,8 +312,8 @@ def parse_timeline(timeline: list, cache: dict):
 
         rec = countries[country]
         if rec["lat"] is None:
-            rec["lat"] = round(lat, 4)
-            rec["lon"] = round(lon, 4)
+            rec["lat"] = round(lat, 2)
+            rec["lon"] = round(lon, 2)
             rec["code"] = geo.get("country_code")
         rec["count"] += 1
 
@@ -321,8 +321,8 @@ def parse_timeline(timeline: list, cache: dict):
             key = f"{city}|{country}"
             crec = cities[key]
             if crec["lat"] is None:
-                crec["lat"] = round(lat, 4)
-                crec["lon"] = round(lon, 4)
+                crec["lat"] = round(lat, 2)
+                crec["lon"] = round(lon, 2)
                 crec["country"] = country
                 crec["state"] = geo.get("state")
             crec["count"] += 1
@@ -461,7 +461,7 @@ def main():
         "\nDone. Existing entries were left as they were."
         "\n  Add a continent to each new country in travel_countries.yml."
         "\n  Delete new cities that are not real destinations; they won't be proposed again."
-        "\n  Then run python3 scripts/render_travel_card.py to redraw the card."
+        "\n  Then run pixi run -e figures python scripts/render_travel_card.py to redraw the card."
     )
 
 

@@ -6,251 +6,251 @@
 - name: Cambridge
   country: United States of America
   state: Massachusetts
-  lat: 42.3601
-  lon: -71.0942
+  lat: 42.36
+  lon: -71.09
 - name: Watertown
   country: United States of America
   state: Massachusetts
-  lat: 42.3762
-  lon: -71.1699
+  lat: 42.38
+  lon: -71.17
 - name: Indianapolis
   country: United States of America
   state: Indiana
-  lat: 39.764
-  lon: -86.1555
+  lat: 39.76
+  lon: -86.16
 - name: Barcelona
   country: Spain
-  lat: 41.4008
-  lon: 2.1499
+  lat: 41.4
+  lon: 2.15
 - name: Boston
   country: United States of America
   state: Massachusetts
-  lat: 42.3519
-  lon: -71.0551
+  lat: 42.35
+  lon: -71.06
 - name: Los Angeles
   country: United States of America
   state: California
-  lat: 34.0448
-  lon: -118.2569
+  lat: 34.04
+  lon: -118.26
 - name: Miami
   country: United States of America
   state: Florida
-  lat: 25.7536
+  lat: 25.75
   lon: -80.2
 - name: San Marino
   country: United States of America
   state: California
-  lat: 34.1186
-  lon: -118.1091
+  lat: 34.12
+  lon: -118.11
 - name: Winthrop
   country: United States of America
   state: Massachusetts
-  lat: 42.3656
-  lon: -71.0096
+  lat: 42.37
+  lon: -71.01
 - name: Bar Harbor
   country: United States of America
   state: Maine
-  lat: 44.397
-  lon: -68.3323
+  lat: 44.4
+  lon: -68.33
 - name: Santa Monica
   country: United States of America
   state: California
-  lat: 34.0098
-  lon: -118.4677
+  lat: 34.01
+  lon: -118.47
 - name: Somerville
   country: United States of America
   state: Massachusetts
-  lat: 42.381
-  lon: -71.0979
+  lat: 42.38
+  lon: -71.1
 - name: Arcadia
   country: United States of America
   state: California
-  lat: 34.1248
-  lon: -118.0568
+  lat: 34.12
+  lon: -118.06
 - name: Arlington
   country: United States of America
   state: Massachusetts
-  lat: 42.3999
-  lon: -71.1458
+  lat: 42.4
+  lon: -71.15
 - name: Belmont
   country: United States of America
   state: Massachusetts
-  lat: 42.3829
-  lon: -71.1838
+  lat: 42.38
+  lon: -71.18
 - name: Brookline
   country: United States of America
   state: Massachusetts
-  lat: 42.3443
-  lon: -71.1147
+  lat: 42.34
+  lon: -71.11
 - name: Tournefeuille
   country: France
-  lat: 43.5848
-  lon: 1.3478
+  lat: 43.58
+  lon: 1.35
 - name: Blagnac
   country: France
-  lat: 43.6598
-  lon: 1.3596
+  lat: 43.66
+  lon: 1.36
 - name: Dedham
   country: United States of America
   state: Massachusetts
-  lat: 42.2376
-  lon: -71.1477
+  lat: 42.24
+  lon: -71.15
 - name: El Segundo
   country: United States of America
   state: California
-  lat: 33.9267
-  lon: -118.3864
+  lat: 33.93
+  lon: -118.39
 - name: Figueres
   country: Spain
-  lat: 42.268
-  lon: 2.9597
+  lat: 42.27
+  lon: 2.96
 - name: Monistrol de Montserrat
   country: Spain
-  lat: 41.609
-  lon: 1.8425
+  lat: 41.61
+  lon: 1.84
 - name: Port-Vendres
   country: France
-  lat: 42.5161
-  lon: 3.1066
+  lat: 42.52
+  lon: 3.11
 - name: Portland
   country: United States of America
   state: Maine
-  lat: 43.665
-  lon: -70.2516
+  lat: 43.66
+  lon: -70.25
 - name: Stoughton
   country: United States of America
   state: Massachusetts
-  lat: 42.1384
-  lon: -71.068
+  lat: 42.14
+  lon: -71.07
 - name: Alhambra
   country: United States of America
   state: California
-  lat: 34.0952
-  lon: -118.1261
+  lat: 34.1
+  lon: -118.13
 - name: Concord
   country: United States of America
   state: Massachusetts
-  lat: 42.4565
-  lon: -71.3941
+  lat: 42.46
+  lon: -71.39
 - name: Crespià
   country: Spain
-  lat: 42.1893
-  lon: 2.797
+  lat: 42.19
+  lon: 2.8
 - name: Culver City
   country: United States of America
   state: California
-  lat: 34.022
-  lon: -118.3964
+  lat: 34.02
+  lon: -118.4
 - name: Malibu
   country: United States of America
   state: California
-  lat: 34.031
-  lon: -118.8428
+  lat: 34.03
+  lon: -118.84
 - name: Medford
   country: United States of America
   state: Massachusetts
-  lat: 42.4077
-  lon: -71.1045
+  lat: 42.41
+  lon: -71.1
 - name: Monterey Park
   country: United States of America
   state: California
-  lat: 34.0628
-  lon: -118.1283
+  lat: 34.06
+  lon: -118.13
 - name: Newton
   country: United States of America
   state: Massachusetts
-  lat: 42.3307
-  lon: -71.1949
+  lat: 42.33
+  lon: -71.19
 - name: Tossa de Mar
   country: Spain
-  lat: 41.7201
-  lon: 2.9317
+  lat: 41.72
+  lon: 2.93
 - name: Toulouse
   country: France
-  lat: 43.6042
-  lon: 1.4416
+  lat: 43.6
+  lon: 1.44
 - name: Waltham
   country: United States of America
   state: Massachusetts
-  lat: 42.3811
-  lon: -71.2628
+  lat: 42.38
+  lon: -71.26
 - name: Paris
   country: France
-  lat: 48.8566
-  lon: 2.3522
+  lat: 48.86
+  lon: 2.35
 - name: Lyon
   country: France
-  lat: 45.764
-  lon: 4.8357
+  lat: 45.76
+  lon: 4.84
 - name: Annecy
   country: France
-  lat: 45.8992
-  lon: 6.1294
+  lat: 45.9
+  lon: 6.13
 - name: Nice
   country: France
-  lat: 43.7102
-  lon: 7.262
+  lat: 43.71
+  lon: 7.26
 - name: Antibes
   country: France
-  lat: 43.5808
-  lon: 7.1239
+  lat: 43.58
+  lon: 7.12
 - name: Aix-en-Provence
   country: France
-  lat: 43.5297
-  lon: 5.4474
+  lat: 43.53
+  lon: 5.45
 - name: La Palud-sur-Verdon
   country: France
-  lat: 43.7714
-  lon: 6.3542
+  lat: 43.77
+  lon: 6.35
 - name: Èze
   country: France
-  lat: 43.7271
-  lon: 7.3609
+  lat: 43.73
+  lon: 7.36
 - name: Grasse
   country: France
-  lat: 43.6585
-  lon: 6.9237
+  lat: 43.66
+  lon: 6.92
 - name: Berlin
   country: Germany
   lat: 52.52
-  lon: 13.405
+  lon: 13.4
 - name: Bangkok
   country: Thailand
-  lat: 13.7563
-  lon: 100.5018
+  lat: 13.76
+  lon: 100.5
 - name: Taipei
   country: Taiwan
-  lat: 25.033
-  lon: 121.5654
+  lat: 25.03
+  lon: 121.57
 - name: Tainan
   country: Taiwan
-  lat: 22.9998
-  lon: 120.2269
+  lat: 23
+  lon: 120.23
 - name: Sun Moon Lake
   country: Taiwan
-  lat: 23.8607
-  lon: 120.9119
+  lat: 23.86
+  lon: 120.91
 - name: Tokyo
   country: Japan
-  lat: 35.6762
-  lon: 139.6503
+  lat: 35.68
+  lon: 139.65
 - name: Kyoto
   country: Japan
-  lat: 35.0116
-  lon: 135.7681
+  lat: 35.01
+  lon: 135.77
 - name: Nagoya
   country: Japan
-  lat: 35.1815
-  lon: 136.9066
+  lat: 35.18
+  lon: 136.91
 - name: Milan
   country: Italy
-  lat: 45.4642
+  lat: 45.46
   lon: 9.19
 - name: Rome
   country: Italy
-  lat: 41.9028
-  lon: 12.4964
+  lat: 41.9
+  lon: 12.5
 - name: Vatican City
   country: Vatican City
-  lat: 41.9022
-  lon: 12.4539
+  lat: 41.9
+  lon: 12.45
