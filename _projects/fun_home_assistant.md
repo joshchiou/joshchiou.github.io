@@ -19,22 +19,15 @@ climate, media, and utility monitoring, all set up to keep working if the intern
 {% if s.automations or s.entities or s.integrations or s.since %}
 
 <div class="hass-stats">
+  {% assign hass_tiles = "automations,entities,integrations,since" | split: "," %}
+  {% for key in hass_tiles %}
+    {% if s[key] %}
   <div class="hass-stat">
-    <span class="hass-stat-val">{{ s.automations | default: "n/a" }}</span>
-    <span class="hass-stat-label">automations</span>
+    <span class="hass-stat-val">{{ s[key] }}</span>
+    <span class="hass-stat-label">{{ key }}</span>
   </div>
-  <div class="hass-stat">
-    <span class="hass-stat-val">{{ s.entities | default: "n/a" }}</span>
-    <span class="hass-stat-label">entities</span>
-  </div>
-  <div class="hass-stat">
-    <span class="hass-stat-val">{{ s.integrations | default: "n/a" }}</span>
-    <span class="hass-stat-label">integrations</span>
-  </div>
-  <div class="hass-stat">
-    <span class="hass-stat-val">{{ s.since | default: "n/a" }}</span>
-    <span class="hass-stat-label">since</span>
-  </div>
+    {% endif %}
+  {% endfor %}
 </div>
 {% endif %}
 

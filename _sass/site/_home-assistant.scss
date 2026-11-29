@@ -4,6 +4,42 @@
  * Home Assistant stack diagram
  ******************************************************************************/
 
+.hass-stats {
+  display: flex;
+  margin: 1.5rem 0;
+  border: 1px solid var(--global-divider-color);
+  border-radius: 8px;
+  overflow: hidden;
+  text-align: center;
+}
+
+.hass-stat {
+  flex: 1;
+  padding: 0.9rem 0.5rem;
+  border-right: 1px solid var(--global-divider-color);
+
+  &:last-child {
+    border-right: none;
+  }
+}
+
+.hass-stat-val {
+  display: block;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #18bcf2;
+  line-height: 1.1;
+}
+
+.hass-stat-label {
+  display: block;
+  margin-top: 0.2rem;
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--global-text-color-light);
+}
+
 .hass-diagram {
   margin: 1.5rem 0;
   border: 1px solid var(--global-divider-color);

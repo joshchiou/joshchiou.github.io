@@ -1,10 +1,11 @@
-# Home Assistant stats: update manually from hass-backup
-# automations: find automations/ -name "*.yaml" | wc -l
-# entities:    check Settings > Devices & Services in the HA UI
-# integrations: count active integration entries
-# since:       year the stack first went live
+# Home Assistant stats, from the generated inventory in the private hass-backup repo
+# (docs/inventory/, read 2026-11-29). A blank value hides its tile.
+# automations:  rows in docs/inventory/automations.md
+# entities:     live states in docs/inventory/health.md
+# integrations: distinct enabled domains in docs/inventory/integrations.md
+# since:        year the stack first went live
 
-automations:
-entities:
-integrations:
+automations: 94
+entities: "1,201"
+integrations: 50
 since:
