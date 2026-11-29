@@ -3,7 +3,7 @@
 prep_images.py: convert photos to web-ready WebP, strip all metadata.
 
 Usage:
-    python3 scripts/prep_images.py <input_dir> <output_dir> [options]
+    pixi run -e figures python scripts/prep_images.py <input_dir> <output_dir> [options]
 
 Options:
     --quality INT      WebP quality, 1-100 (default: 82)
@@ -14,13 +14,13 @@ Options:
 
 Examples:
     # Convert a folder of phone photos for a travel gallery:
-    python3 scripts/prep_images.py ~/Downloads/trip assets/img/travel/europe-2026
+    pixi run -e figures python scripts/prep_images.py ~/Downloads/trip assets/img/travel/europe-2026
 
     # High-quality project images, wider max:
-    python3 scripts/prep_images.py ~/photos/lab assets/img/projects --quality 88 --max-width 2000
+    pixi run -e figures python scripts/prep_images.py ~/photos/lab assets/img/projects --quality 88 --max-width 2000
 
     # Preview only:
-    python3 scripts/prep_images.py ~/Downloads/trip assets/img/travel --dry-run
+    pixi run -e figures python scripts/prep_images.py ~/Downloads/trip assets/img/travel --dry-run
 """
 
 import argparse
@@ -33,7 +33,7 @@ from pathlib import Path
 try:
     from PIL import Image, ExifTags
 except ImportError:
-    sys.exit("Pillow not found. Run: pip install Pillow")
+    sys.exit("Pillow not found. Run this script in the pixi `figures` environment.")
 
 try:
     import piexif
@@ -173,7 +173,7 @@ def main():
         heic = [f for f in images if f.suffix.lower() in {'.heic', '.heif'}]
         if heic:
             print(f'  Warning: {len(heic)} HEIC file(s) found but pillow-heif is not installed.')
-            print('  Install it with: pip install pillow-heif\n')
+            print('  Run this script in the pixi `figures` environment.\n')
 
     print(f'\n{"DRY RUN: " if args.dry_run else ""}Processing {len(images)} image(s)')
     print(f'  Quality: {args.quality}  Max: {args.max_width}×{args.max_height}px')

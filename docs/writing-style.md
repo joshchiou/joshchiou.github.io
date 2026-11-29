@@ -165,7 +165,7 @@ oral presentation at…"), linking the thing itself.
 or "Maintainer."), under about 60 characters in total so the card doesn't cut it off.
 
 **Image credit** (`img_credit`): "Figure adapted from Sun et al., _Nature_ 2023 (Fig. 2a), CC BY
-4.0." For synthetic illustrations: "Illustration with synthetic data; it shows no study results."
+4.0." For synthetic illustrations: "Illustration with synthetic data".
 
 **Link text** names the destination ("EASD 2026", "r-mmrm"), never "click here" or a bare URL,
 except where the URL itself is the name (a dashboard address).

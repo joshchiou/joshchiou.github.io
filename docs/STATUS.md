@@ -1,6 +1,6 @@
 # Project status
 
-_Last updated: 2026-11-29 · branch `site-review-2026-11` · HEAD `d4b3c7a`_
+_Last updated: 2026-11-29 · branch `site-review-2026-11` · HEAD `90f02dc`_
 
 The one-page handoff: what is true right now, what is waiting on whom, and where the detail
 lives. Rewritten in place at the end of each working session; history is in git and in
@@ -8,22 +8,24 @@ lives. Rewritten in place at the end of each working session; history is in git 
 
 ## Resume here
 
-Josh's priority: nothing is in progress. The last request was "Z, then commit" for the favicon, and
-he pushes to `master` himself ("commit and ill push"); do not push.
+Josh's priority: the fix order from the 2026-11-29 health review, which he approved ("I approve").
+He pushes to `master` himself ("commit and ill push"); do not push.
 
-- **Next action:** none owed. If Josh asks for more favicon work, the option pages are built by
-  `build.py` and `final.py` in the session scratchpad (not kept); the result is
-  `assets/img/favicon.svg` and [D-032](DECISIONS.md#d-032-the-favicon-is-a-jc-monogram-with-a-bike-wheel-for-the-c).
+- **Next action:** Josh pushes `site-review-2026-11` to `master`
+  (`git push origin site-review-2026-11:master`); then watch the first run of the changed
+  `deploy.yml` (it now runs Prettier and no longer converts images).
 - **Running:** the review app on port 4567 and preview servers on 4566, 4568, and 4569, from the
   2026-11-28 review. Stop them and remove the worktree `/home/dnanexus/joshchiou-review-wt`
   (branch `proto/review-app`, never pushed) when Josh says so.
-- **Questions waiting on Josh:** whether the manifest `theme_color` should become charcoal to
-  match the new icon (it is still the site blue `#1d6aa5`).
-- **Branches:** `site-review-2026-11` equals `master` on GitHub at `d4b3c7a`; the local `master`
-  is behind (`git pull`). PR #49 is open and Josh's to decide.
+- **Questions waiting on Josh:** the year for the Home Assistant "since" tile (hidden until set);
+  whether the manifest `theme_color` should become charcoal to match the icon.
+- **Branches:** `master` on GitHub is at `fcf796e`; everything after it on `site-review-2026-11` is
+  local and unreviewed by Josh. `docs/tidy-check-2026-11-29` (worktree `~/tidy-work/docs-branch`)
+  holds the review itself, not pushed. PR #49 is open and Josh's to decide.
 - **Uncommitted work:** none.
-- **Working files:** `assets/img/favicon.svg`, `assets/img/apple-touch-icon.png`,
-  `assets/img/site.webmanifest`, `_includes/head.liquid` (icon links), `.github/workflows/deploy.yml`.
+- **Working files:** `docs/review/2026-11-29_codebase_health.md` (on the docs branch),
+  `.github/workflows/deploy.yml`, `tests/conftest.py`, `assets/js/bibsearch.js`, `_layouts/bib.liquid`,
+  `Gemfile`, `_config.yml`, `_data/hass_stats.yml`.
 
 ## 1. What this project is
 
@@ -33,38 +35,33 @@ joshchiou.github.io. Start at [`../CLAUDE.md`](../CLAUDE.md), then
 
 ## 2. Current state
 
-- **What is live** is the `deploy.yml` build from `master`. The build of `3e2fed9` (synthetic-data
-  tag at the top left) deployed successfully. `d4b3c7a` (the new favicon) was pushed on 2026-11-29
-  and its run was in progress when this was written; check `gh run list --workflow deploy.yml`.
-- **The November reader review is built and live:** reader-facing changes
-  ([D-028](DECISIONS.md#d-028-november-2026-reader-review)), pixi and one workflow
-  ([D-029](DECISIONS.md#d-029-one-pixi-environment-one-workflow-from-build-to-deploy)), styles,
-  scripts, and icons
-  ([D-030](DECISIONS.md#d-030-site-styles-and-scripts-are-organized-by-page-icons-are-svg-masks)),
-  and speed
-  ([D-031](DECISIONS.md#d-031-fonts-and-styles-come-from-the-site-badges-and-pages-load-when-needed)).
-  The live site was checked after the deploy: no console errors, the CV PDF is present, search
-  works.
-- **The workflow has run end to end on GitHub** (pixi install, gem cache, Chromium, CV PDF, tests,
-  link check, deploy). The build job is pinned to `ubuntu-24.04` because Playwright 1.60 has no
-  browser build for the newer `ubuntu-latest`. The Docker image was not built.
-- **Favicon** ([D-032](DECISIONS.md#d-032-the-favicon-is-a-jc-monogram-with-a-bike-wheel-for-the-c)):
-  a white J and a bike-wheel C on charcoal. Only the two image files changed; no build or test run
-  was done locally for that commit.
-- **Citations were checked against Crossref (all 40 entries).** Four author lists are complete
-  again and three DOIs were corrected.
-- **Local builds work on the Lilly instance** through pixi with Artifactory mirrors (see D-029).
-  Browser tests run with the Chromium already on the instance, because Playwright's browser in the
-  pixi environment lacks a system library here.
-- **`update_pixi_lock.py` needs `--pr` to open anything.** A local test without that guard once
-  opened and dispatched a pull request (closed, branch deleted, nothing deployed).
+- **What is live** is the `deploy.yml` build from `master` at `fcf796e` (the new favicon and its handoff notes). The commits
+  after it on `site-review-2026-11` are not pushed, so none of the following is live: the softened
+  Pfizer page, the contact note, talks and press following the filters, and the health-review fixes.
+- **Wrong on the live site until the push:** picking a paper in the Ctrl+K search opens an empty
+  publication list. Fixed on the branch.
+- **The November reader review is built and live** ([D-028](DECISIONS.md#d-028-november-2026-reader-review)
+  to [D-031](DECISIONS.md#d-031-fonts-and-styles-come-from-the-site-badges-and-pages-load-when-needed)),
+  with the favicon ([D-032](DECISIONS.md#d-032-the-favicon-is-a-jc-monogram-with-a-bike-wheel-for-the-c)).
+- **The health review** (one lead, two helpers, every tracked file on a list) and what was done
+  about it are in [D-033](DECISIONS.md#d-033-talks-and-press-follow-the-publication-filters-the-november-health-review)
+  and on the branch `docs/tidy-check-2026-11-29`. Steps 1 to 4 and 6 of its fix order are done;
+  step 5 is done in part.
+- **Checked on the branch:** strict build, PurgeCSS, `check_site.py`, Prettier, and 191 tests (74
+  script tests, 117 browser and site tests). The removal step was checked by building before and
+  after: pages differ only by the two removals Josh approved (the hidden GitHub avatar, Swiper on
+  the travel page). `actionlint` passes on every workflow apart from older shell-quoting notes in
+  `lighthouse.yml`.
+- **Not checked:** the changed workflows have not run on GitHub. The Docker image was never built.
+- **Local builds** run through pixi; browser tests use the Chromium already on the instance.
+- **`update_pixi_lock.py` needs `--pr` to open anything.**
 - **Scholar stats:** 9,077 citations, h-index 28 (`_data/scholar_stats.json`, 2026-11-25).
 - **Cycling data** stops at 2026-09-10 (`check_site.py` warns: 79 days without a ride). The year
   line no longer says "on pace" while the log is more than 30 days old.
 
 ## 3. Settled decisions
 
-The full append-only log, D-001 to D-032, is [`DECISIONS.md`](DECISIONS.md). D-001 to D-013 were
+The full append-only log, D-001 to D-033, is [`DECISIONS.md`](DECISIONS.md). D-001 to D-013 were
 settled on 2026-10-03, D-014 to D-021 on 2026-10-04, D-022 on 2026-11-03, D-023 to D-027 on
 2026-11-22, and D-028 to D-031 on 2026-11-28.
 
@@ -102,40 +99,39 @@ settled on 2026-10-03, D-014 to D-021 on 2026-10-04, D-022 on 2026-11-03, D-023 
 | D-030 | Styles and scripts by page; icons as SVG masks; menu button below 768 px                          | [D-030](DECISIONS.md#d-030-site-styles-and-scripts-are-organized-by-page-icons-are-svg-masks)             |
 | D-031 | Fonts and MDB styles served from the site; lazy Altmetric badges; prefetch on hover               | [D-031](DECISIONS.md#d-031-fonts-and-styles-come-from-the-site-badges-and-pages-load-when-needed)         |
 | D-032 | Favicon: white J and a bike-wheel C on charcoal                                                   | [D-032](DECISIONS.md#d-032-the-favicon-is-a-jc-monogram-with-a-bike-wheel-for-the-c)                      |
+| D-033 | Talks and press follow the filters; what the health review removed and kept                       | [D-033](DECISIONS.md#d-033-talks-and-press-follow-the-publication-filters-the-november-health-review)     |
 | n/a   | Handoff docs follow the `handoff` skill: this file rewritten in place, `DECISIONS.md` append-only | [`.claude/handoff-inputs.md`](../.claude/handoff-inputs.md)                                               |
 
 ## 4. Open items (ranked by impact)
 
-1. **Regenerate the Artifactory identity token** (owner only). It was printed into the 2026-11-28
-   session transcript by mistake. Also `chmod 600 ~/.netrc`.
-2. **Judgment calls from the backend work, for Josh to overrule if he disagrees:** a deleted or private featured repo now fails the
-   GitHub stats run; a drop in Scholar citations is written with a warning; `osx-arm64` added to
-   the pixi platforms.
-3. **Cocktail page redesign.** Josh wants unique drinks featured instead of the five classics
+1. **Push the branch** (Josh). Until then the search-palette fault above stays live.
+2. **Left from the health review** (see "Left for later" in D-033 and the review's SHOULD list):
+   a print-layout test for the CV PDF; per-journal counts, repo stars, featured-ride miles, and
+   bike counts in `check_site.py`; one token each for the travel colors, text on the accent color,
+   and the phone breakpoint; dead branches in `_layouts/bib.liquid` (BibTeX, coauthor links) with
+   the plugins they need; unread `_config.yml` keys; the unused fields `update_github.py` fetches;
+   a weekly check of the release-hosted photo URLs; scripts for the social JPGs and 900 px photos;
+   a style pass on nine older scripts.
+3. **Judgment calls from the backend work, for Josh to overrule if he disagrees:** a deleted or
+   private featured repo fails the GitHub stats run; a drop in Scholar citations is written with a
+   warning; `osx-arm64` is in the pixi platforms.
+4. **Travel coordinates** are now rounded to 2 decimals (about 1 km) in both travel files and in
+   the parser, so new places are rounded too.
+5. **Cocktail page redesign.** Josh wants unique drinks featured instead of the five classics
    (Negroni, Manhattan, Paper Plane, Jungle Bird, Saturn). Ask him for his own or favorite unusual
    drinks with specs and a line each. The Bars cards (`_data/cocktail_bars.yml`) have factual notes
    from press coverage; only Picinin's is in Josh's words, so ask for a line per bar.
-4. **Set up the ride Shortcut and its GitHub token** (owner only), following
+6. **Set up the ride Shortcut and its GitHub token** (owner only), following
    [`cycling-data.md`](cycling-data.md). No ride since 2026-09-10 has been imported. The
    `STRAVA_*` repo secrets can be deleted.
-5. **Revoke the Zenodo token that was pasted into an earlier chat** (owner only). Create a new
-   one with `deposit:write` scope and store it as `ZENODO_TOKEN` in the environment settings,
-   never in chat.
-6. **PR #49 is waiting on Josh.** It touches data scripts that were reorganized in D-029, so it
-   will conflict more than before. Leave it alone unless Josh asks.
-7. **When the SURMOUNT-5 proteomics paper is published**, follow the checklist under "Pending" in
-   [`site-guide.md`](site-guide.md). The Lilly page's sentence about the dashboard ("open to peer
-   reviewers now and will be public after peer review") changes then too.
-8. **Talk decks stay offline until cleared**
+7. **PR #49 is waiting on Josh.** It touches data scripts that were reorganized in D-029, so it
+   will conflict. Leave it alone unless Josh asks.
+8. **When the SURMOUNT-5 proteomics paper is published**, follow the checklist under "Pending" in
+   [`site-guide.md`](site-guide.md). The Lilly page's sentence about the dashboard changes then too.
+9. **Talk decks stay offline until cleared**
    ([D-003](DECISIONS.md#d-003-talk-slides-go-to-zenodo-and-only-with-employer-clearance)). The
    EASD 2026 deck is not cleared; the Festival of Genomics 2025 deck is on hold.
-9. **Backend leftovers:** the `inspirehep-citations.rb` and `google-scholar-citations.rb` plugins
-   and the `classifier-reborn`, `unicode_utils`, and `jemoji` gems look unused; `.devcontainer/`
-   still uses the upstream image; `lhci` is unpinned; Dependabot does not update `pixi.lock`;
-   `broken-links.yml` still checks external links on every pull request; `.prettierignore` lists
-   the removed `_sass/font-awesome`; `_data/cycling_locations.yml` is unused.
-10. **Front-end leftovers:** the Mac "⌘ k" label and real screen-reader output were not checked.
-    The manifest `theme_color` is the site blue while the icon is charcoal (asked, not answered).
+10. **Not checked:** the Mac "⌘ k" label and real screen-reader output.
 11. **Stale branches on GitHub** (owner to delete, or say the word). Merged:
     `claude/director-easd-update`, `claude/docs-style`, `claude/figure-fetch`,
     `claude/fix-data-refresh`, `claude/lilly-colors`, `claude/project-graphics`,

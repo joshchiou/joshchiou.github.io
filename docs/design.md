@@ -74,8 +74,8 @@ the CV's "Talks & Presentations" section under the sentence-case heading "Talks 
   `scripts/render_og_image.py` after changing the headshot or title.
 - **Publication thumbnails** are 4:3, in `assets/img/publication_preview/` or reused from the
   project cards. Each selected paper should have its own; don't reuse one thumbnail for several papers.
-- **Formats.** WebP for photos and dense figures, through `scripts/prep_images.py` (responsive
-  480/800/1400px versions). SVG only for simple drawings. Link previews (`og_image`) are JPG,
+- **Formats.** WebP for photos and dense figures, through `scripts/prep_images.py` (one file
+  per photo). SVG only for simple drawings. Link previews (`og_image`) are JPG,
   because social sites don't reliably read WebP or SVG.
 - **Alt text.** Card images sit next to their title, so they use empty alt text. Any image that
   carries information on its own needs a real description. Photos say what is in them (Claire's timeline photos have an `alt`
@@ -87,7 +87,8 @@ Drawn illustrations (Lilly, Pfizer, Home Assistant, travel) come from scripts, n
 editing:
 
 - They show real chart forms from the work (trajectories, volcano plots, Manhattan plots, maps) but
-  use synthetic data, carry no axis labels, and imply no results. The credit line says so.
+  use synthetic data and imply no results. The cards carry no axis labels; the figure on the Lilly
+  page has them (D-028). The credit line and the tag on the card say the data are synthetic.
 - They use the dataviz skill's reference palette: surface `#fcfcfb`, blue `#2a78d6`, orange
   `#eb6834`, yellow `#eda100`, gray `#c9c8c3` for context marks. Assign hues in that order and
   validate any new palette with the skill's `validate_palette.js`.

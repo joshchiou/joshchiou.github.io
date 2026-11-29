@@ -534,10 +534,8 @@ browser-tested. Sixteen scripts shared four BibTeX readers and copies of the sam
 **Why failures are louder.** Scripts that skipped a failed request now stop with a non-zero exit
 and leave their data file alone, in line with D-002.
 
-**Local builds at Lilly.** Public registries are not allowed, so conda-forge, PyPI, RubyGems, and
-npm are mirrored through Artifactory by user-level settings (`.pixi/config.toml`, a bundler mirror,
-an npm registry). The committed files name only the public sources, because GitHub runners use
-them.
+**Committed files name only public sources.** A machine that needs package mirrors sets them in
+user-level settings, which stay out of the repo; GitHub runners use the public sources.
 
 ## D-030: Site styles and scripts are organized by page; icons are SVG masks
 
@@ -599,3 +597,46 @@ and the tire is the dark-mode link color `#3fb0d4`.
 **Rejected:** the rounded blue JC it replaces (soft at 16 px, not the site typeface); the site
 blue as the ground (the most common tab color); a protein-chain C, a ligand dot, a chainring, a
 bike with no letters; straight thin spokes and three thin streaks (both fade at 16 px).
+
+## D-033: Talks and press follow the publication filters; the November health review
+
+_Recorded 2026-11-29 (Josh's wording and choices; he approved the review's fix order) · `assets/js/bibsearch.js`, `_data/cv.yml`, `docs/review/2026-11-29_codebase_health.md`_
+
+**Context.** Three changes after the reader review (D-028), then a whole-repo health review by
+one lead and two helpers on a frozen snapshot.
+
+**Decision.**
+
+- **Pfizer page and CV.** The page describes a reusable workflow built with colleagues, in Josh's
+  words, and neither it nor the CV claims the cloud migration any more. This replaces the Pfizer
+  wording recorded in D-028.
+- **Contact note.** Josh's wording; the sentence about unpublished work at Lilly is gone.
+- **Talks and press are filtered with the papers.** A talk or press item names its paper (`paper:`
+  in `cv.yml` and `press.yml`) and stays listed only while a filter keeps that paper. A search
+  on its own also matches a talk's own words. `check_site.py` fails on an unknown key.
+- **A hash that names an entry or heading on /publications/ is a link, not a search.** The search
+  palette links to `#<bib key>`, which used to filter the list down to nothing.
+- **Removed as unused:** two citation-count plugins, five gems, the resume, post, and none
+  layouts and their includes, 15 CDN library entries, source maps, Jupyter styles, upstream GitHub
+  templates, the devcontainer, and the deploy step that converted large images.
+- **`nokogiri` is listed in the Gemfile** because `jekyll-link-attributes` requires it without
+  declaring it; it used to arrive through `jemoji`.
+- **The deploy job runs Prettier**, since Josh pushes to master directly. External links are
+  checked weekly, not on pushes. On GitHub the tests fail, not skip, when the build is missing.
+- **Travel coordinates are rounded to 2 decimals** (about 1 km) in the data files and the parser;
+  4 decimals placed a point within about 11 m, and the map does not need it.
+- **Home Assistant tiles** show counts from the generated inventory in the private `hass-backup`
+  repo; a tile with no value is hidden.
+
+**Why not the alternatives.**
+
+- Hiding talks and press under every filter was offered and Josh chose to filter them.
+- Deleting only the unused plugins, or only `jemoji`, as the status notes once suggested, breaks
+  the build: the templates named the plugins' tags, and `jemoji` carried two libraries others used.
+- `jekyll-feed` stays although the site has no posts: removing it would delete `/feed.xml`.
+- The upstream Sass partials for features the site does not use stay; PurgeCSS strips them from
+  what ships (D-030).
+
+**Left for later:** a print-layout test for the CV PDF, more numbers in `check_site.py`, one token
+each for the travel colors, text on the accent color, and the phone breakpoint, and the facts
+`cv/timeline.liquid` hard-codes.

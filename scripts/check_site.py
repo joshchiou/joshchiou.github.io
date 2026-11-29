@@ -6,8 +6,8 @@ _data files), independently of the Liquid and Ruby code that renders them, and c
 the results with the built HTML. Also checks the data files for internal consistency.
 
 Usage:
-    python3 scripts/check_site.py            # data checks, plus the built site if _site exists
-    python3 scripts/check_site.py --site _site   # require the built site
+    pixi run -e ci python scripts/check_site.py            # data checks, plus the built site if _site exists
+    pixi run -e ci python scripts/check_site.py --site _site   # require the built site
 
 Exits non-zero if any check fails. Stale data (a refresh workflow that has stopped
 running) is reported as a warning, not a failure, so it never blocks a deploy.

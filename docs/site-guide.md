@@ -9,13 +9,13 @@ make common changes. For visual design see [design.md](design.md). For writing r
 The site is an [al-folio](https://github.com/alshedivat/al-folio) Jekyll fork. The navigation bar
 lists four pages in this order; the name in the top-left corner links to the homepage.
 
-| Page             | URL              | Source                                            | Fed by                                                                                                                                           |
-| ---------------- | ---------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| About (homepage) | `/`              | `_pages/about.md`, `_layouts/about.liquid`        | bio text in `about.md`, `_data/research_themes.yml`, selected papers in `papers.bib`, `_news/`, social links and `contact_note` in `_config.yml` |
-| Publications     | `/publications/` | `_pages/publications.md`                          | `_bibliography/papers.bib`, `_data/scholar_stats.json`, talks from `_data/cv.yml`, `_data/press.yml`                                             |
-| Projects         | `/projects/`     | `_pages/projects.md`, `_includes/projects.liquid` | `_projects/*.md`                                                                                                                                 |
-| Code             | `/code/`         | `_pages/code.md`                                  | `_data/github_stats.json`, `_data/repositories.yml`, `_data/contributions.yml`                                                                   |
-| CV               | `/cv/`           | `_pages/cv.md`, `_layouts/cv.liquid`              | `_data/cv.yml`; the PDF is rendered from this page at deploy time                                                                                |
+| Page             | URL              | Source                                            | Fed by                                                                                                                                                                       |
+| ---------------- | ---------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| About (homepage) | `/`              | `_pages/about.md`, `_layouts/about.liquid`        | bio text in `about.md`, `_data/research_themes.yml`, `_data/scholar_stats.json`, selected papers in `papers.bib`, `_news/`, social links and `contact_note` in `_config.yml` |
+| Publications     | `/publications/` | `_pages/publications.md`                          | `_bibliography/papers.bib`, talks from `_data/cv.yml`, `_data/press.yml`                                                                                                     |
+| Projects         | `/projects/`     | `_pages/projects.md`, `_includes/projects.liquid` | `_projects/*.md`                                                                                                                                                             |
+| Code             | `/code/`         | `_pages/code.md`                                  | `_data/github_stats.json`, `_data/repositories.yml`, `_data/contributions.yml`                                                                                               |
+| CV               | `/cv/`           | `_pages/cv.md`, `_layouts/cv.liquid`              | `_data/cv.yml`; the PDF is rendered from this page at deploy time                                                                                                            |
 
 Two pages are reachable but not in the navigation bar: `/news/` (full news archive) and the 404 page.
 
@@ -75,16 +75,20 @@ Every project page follows the same pattern:
 3. For work projects, a closing **Related:** line linking to a related project.
 4. A "Card image: …" credit line, generated from `img_credit` in the front matter.
 
-| Front matter           | Purpose                                                                              |
-| ---------------------- | ------------------------------------------------------------------------------------ |
-| `title`, `description` | Card title and one-line summary; the description is also the page's meta description |
-| `img`                  | 16:10 card image, also used on the page                                              |
-| `img_credit`           | Attribution line; required for any figure taken from a paper                         |
-| `img_position`         | Optional `top`, `center`, or `bottom` crop anchor                                    |
-| `og_image`             | Relative path to a JPG used for link previews                                        |
-| `importance`           | Sort order within the section (work: highest first; fun: lowest first)               |
-| `category`             | `work` or `fun`                                                                      |
-| `related_publications` | `true` to list cited papers at the bottom                                            |
+| Front matter                          | Purpose                                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------------------ |
+| `title`, `description`                | Card title and one-line summary; the description is also the page's meta description |
+| `img`                                 | 16:10 card image, also used on the page                                              |
+| `img_credit`                          | Attribution line; required for any figure taken from a paper                         |
+| `img_position`                        | Optional crop anchor: `top`, `center`, `bottom`, or any CSS `object-position` value  |
+| `img_tag`                             | Short label laid over the card image (the synthetic illustrations use it)            |
+| `figure`, `figure_alt`, `figure_wide` | Figure shown at the top of the page, its alt text, and `true` for full column width  |
+| `disclaimer`                          | Note shown under the page title                                                      |
+| `libs`, `scripts`                     | CDN libraries from `_config.yml` and files in `assets/js/pages/` the page loads      |
+| `og_image`                            | Relative path to a JPG used for link previews                                        |
+| `importance`                          | Sort order within the section (work: highest first; fun: lowest first)               |
+| `category`                            | `work` or `fun`                                                                      |
+| `related_publications`                | `true` to list cited papers at the bottom                                            |
 
 The fun pages pull from their own data files: cycling from `_data/cycling_*.json` (see [cycling-data.md](cycling-data.md)), `bikes.yml`,
 `featured_rides.yml`; cocktails from
@@ -94,29 +98,33 @@ The fun pages pull from their own data files: cycling from `_data/cycling_*.json
 
 ## Automation
 
-| Workflow                                | When                                                            | What it does                                                                                                                                                                                               |
-| --------------------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build, check, and deploy (`deploy.yml`) | Pull requests, push to master, manual, after each data workflow | Builds once (strict front matter), runs `check_site.py`, PurgeCSS, the CV PDF, the tests in `tests/` (browser tests included) and an offline link check on that build; on master, deploys that exact build |
-| Add Ride                                | When the iPhone Shortcut posts a finished ride                  | Adds it to `_data/cycling_rides.json`, rebuilds the cycling data, runs `check_site.py`, pushes ([cycling-data.md](cycling-data.md))                                                                        |
-| Update GitHub Stats                     | Tuesdays                                                        | Refreshes `_data/github_stats.json`, including stats for every repo in `repositories.yml`; any failed request fails the run and changes nothing                                                            |
-| Update Scholar Stats                    | Wednesdays                                                      | Refreshes `_data/scholar_stats.json` via SerpAPI (`SERPAPI_KEY` secret); a red run means stale numbers                                                                                                     |
-| Discover New Publications               | Thursdays                                                       | Opens a PR with ORCID works missing from `papers.bib`, then starts Build, check, and deploy on its branch                                                                                                  |
-| Enrich Publication Metadata             | Manual                                                          | Opens a PR adding abstracts, PMIDs, and open-access PDF links, then starts Build, check, and deploy on its branch                                                                                          |
-| External checks                         | Mondays, manual                                                 | `check_sri.py` and `check_preprints.py`, which call outside services, so they never fail an unrelated PR                                                                                                   |
-| Lint, Check for broken links            | Pull requests                                                   | Prettier (`npx prettier --check .`) and lychee on the source files; both should pass                                                                                                                       |
-| Lighthouse CI                           | After each deploy from master                                   | Performance, accessibility, and SEO scores for the live site                                                                                                                                               |
+| Workflow                                | When                                                            | What it does                                                                                                                                                                                                         |
+| --------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build, check, and deploy (`deploy.yml`) | Pull requests, push to master, manual, after each data workflow | Builds once (strict front matter), runs Prettier, `check_site.py`, PurgeCSS, the CV PDF, the tests in `tests/` (browser tests included) and an offline link check on that build; on master, deploys that exact build |
+| Add Ride                                | When the iPhone Shortcut posts a finished ride                  | Adds it to `_data/cycling_rides.json`, rebuilds the cycling data, runs `check_site.py`, pushes ([cycling-data.md](cycling-data.md))                                                                                  |
+| Update GitHub Stats                     | Tuesdays                                                        | Refreshes `_data/github_stats.json`, including stats for every repo in `repositories.yml`; any failed request fails the run and changes nothing                                                                      |
+| Update Scholar Stats                    | Wednesdays                                                      | Refreshes `_data/scholar_stats.json` via SerpAPI (`SERPAPI_KEY` secret); a red run means stale numbers                                                                                                               |
+| Discover New Publications               | Thursdays                                                       | Opens a PR with ORCID works missing from `papers.bib`, then starts Build, check, and deploy on its branch                                                                                                            |
+| Enrich Publication Metadata             | Manual                                                          | Opens a PR adding abstracts, PMIDs, and open-access PDF links, then starts Build, check, and deploy on its branch                                                                                                    |
+| External checks                         | Mondays, manual                                                 | `check_sri.py` and `check_preprints.py`, which call outside services, so they never fail an unrelated PR                                                                                                             |
+| Lint                                    | Pull requests                                                   | Prettier (`npx prettier --check .`), the same check the deploy job runs                                                                                                                                              |
+| Check for broken links                  | Mondays, manual                                                 | lychee on external links in the Markdown and HTML sources; outside sites fail on their own schedule, so it never runs on a pull request                                                                              |
+| Update pixi.lock                        | First of each month, manual                                     | Re-solves `pixi.lock` (`scripts/update_pixi_lock.py --pr`) and opens a PR, then starts Build, check, and deploy on its branch                                                                                        |
+| Lighthouse CI                           | After each deploy from master                                   | Performance, accessibility, and SEO scores for the live site                                                                                                                                                         |
 
 Every workflow gets its tools from the lockfiles: `prefix-dev/setup-pixi` installs an
 environment from `pixi.lock` (Ruby, Node, Python and its packages), then `bundle install` and
-`npm ci` read `Gemfile.lock` and `package-lock.json`. Nothing is installed unpinned.
+`npm ci` read `Gemfile.lock` and `package-lock.json`. Two exceptions, both pinned by version: Lint and
+Lighthouse CI use `actions/setup-node`, and Lighthouse CI installs `@lhci/cli` at a fixed version.
+Third-party actions are pinned by commit.
 
 Generated data files, vendored files, and the historical notes in `docs/superpowers/` are listed in
 `.prettierignore`. Sites that block bots, gated URLs, and Liquid expressions (which lychee would
-read as literal paths) are listed in `.lycheeignore`. Run `npx prettier --write .` before
+read as literal paths) are listed in `.lycheeignore`. Run `pixi run -e ci npx prettier --write .` before
 committing template or style changes.
 
 `scripts/check_site.py` recomputes every number the site shows (publication and top-journal
-counts, Selected papers, Scholar stats, GitHub, travel, and cycling stats) from the source files and
+counts, Selected papers, Scholar stats, the number of repo cards, travel, and cycling stats) from the source files and
 compares it with the built HTML, so pages can't disagree with each other or with their data. It also
 checks the data files themselves: duplicate bib keys or DOIs, missing fields, a top journal spelled
 differently, an h-index that the citation count can't support, cities in countries that aren't
@@ -159,16 +167,16 @@ lists each of them under `workflow_run`. Add any new data workflow to that list.
 
 ## Scripts
 
-| Script                                                                                                | Use                                                                          |
-| ----------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- |
-| `cycling_data.py`, `update_github.py`, `update_scholar.py`, `update_publications.py`, `enrich_bib.py` | Run by the workflows above                                                   |
-| `parse_location_history.py`                                                                           | Adds new places from a Google Maps Timeline export (run locally)             |
-| `render_travel_card.py`                                                                               | Redraws the travel card map from the travel data                             |
-| `render_project_art.py`                                                                               | Redraws the Lilly, Pfizer, and Home Assistant card illustrations             |
-| `render_og_image.py`                                                                                  | Renders `assets/img/og-image.png` (the site-wide link preview) from its SVG  |
-| `prep_images.py`, `publish_images.sh`                                                                 | Convert photos to responsive WebP; publish gallery photos to GitHub releases |
-| `build_cv_pdf.py`                                                                                     | Renders `/cv/` to PDF (the deploy workflow runs it)                          |
-| `zenodo_deposit.py`                                                                                   | Creates a Zenodo draft for talk slides; Josh publishes it                    |
+| Script                                                                                                                       | Use                                                                                                                                            |
+| ---------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `cycling_data.py`, `update_github.py`, `update_scholar.py`, `update_publications.py`, `enrich_bib.py`, `update_pixi_lock.py` | Run by the workflows above                                                                                                                     |
+| `parse_location_history.py`                                                                                                  | Adds new places from a Google Maps Timeline export (run locally)                                                                               |
+| `render_travel_card.py`                                                                                                      | Redraws the travel card map from the travel data                                                                                               |
+| `render_project_art.py`                                                                                                      | Redraws the Lilly, Pfizer, and Home Assistant card illustrations                                                                               |
+| `render_og_image.py`                                                                                                         | Renders `assets/img/og-image.png` (the site-wide link preview) from its SVG                                                                    |
+| `prep_images.py`, `publish_images.sh`                                                                                        | Convert photos to WebP (one file per photo); publish gallery photos to GitHub releases from the untracked, git-ignored `assets/img/originals/` |
+| `build_cv_pdf.py`                                                                                                            | Renders `/cv/` to PDF (the deploy workflow runs it)                                                                                            |
+| `zenodo_deposit.py`                                                                                                          | Creates a Zenodo draft for talk slides; Josh publishes it                                                                                      |
 
 ## Common changes
 
@@ -176,7 +184,10 @@ lists each of them under `workflow_run`. Add any new data workflow to that list.
 field naming its ids from `_data/publication_themes.yml` (space-separated; leave it out for
 "other"); `check_site.py` rejects unknown ids. For a selected
 paper, add `selected = {true}`, a `cv_order`, a `tldr` (see the writing guide), and a 4:3 `preview`
-image in `assets/img/publication_preview/`.
+image in `assets/img/publication_preview/`. Other fields that change the page: `altmetric = {true}`
+shows the Altmetric badge, a `*` after a co-first author's name marks the shared first authorship,
+`contribution` adds a "my part" line, `project_url` adds a "View project" button, and
+`counted = {false}` lists an entry without counting it (the thesis).
 
 **News item.** Add `_news/YYYY-MM-DD-slug.md` with `date` and `inline: true`, and
 one or two sentences of inline HTML. Links use `target="_blank"`. The homepage shows scientific,
@@ -184,9 +195,10 @@ speaking, career, and scientific-software news; for hobby code (Home Assistant P
 `homepage: false` so it stays on `/news/` and the code page only.
 
 **Talk.** Add an item to the "Talks & Presentations" section of `_data/cv.yml`. Slides and video go
-in `linkitems`.
+in `linkitems`. If the talk became a paper, name its bib key in `paper:`; the talk then stays
+listed when a filter on /publications/ keeps that paper, and hides otherwise.
 
-**Press mention.** Add to the top of `_data/press.yml`.
+**Press mention.** Add to the top of `_data/press.yml`, with `paper:` in the same way.
 
 **Repository on the code page.** Add `repo: owner/name` and a one-sentence `desc` to
 `_data/repositories.yml`, ending with the role where it adds something ("Author." or "Maintainer."). Cards show two lines,

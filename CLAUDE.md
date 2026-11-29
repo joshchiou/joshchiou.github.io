@@ -88,6 +88,7 @@ pixi run -e ci bundle exec jekyll build --strict_front_matter  # production buil
 # "invalid byte sequence in US-ASCII" from bibtex-ruby: export LANG=C.UTF-8 LC_ALL=C.UTF-8 first
 pixi run -e ci npx purgecss -c purgecss.config.js   # the deploy ships purged CSS; test that
 pixi run -e ci python scripts/check_site.py         # every number against its source file
+pixi run -e ci python -m playwright install chromium   # once, for the browser tests and the CV PDF
 pixi run -e ci python -m pytest tests               # unit and browser tests
 pixi run -e data python scripts/check_sri.py        # CDN integrity hashes
 ```
@@ -225,8 +226,9 @@ and `assets/img/projects/fun/`:
 
 To replace a card image with a photo:
 
-1. Run `python3 scripts/prep_images.py /path/to/source assets/img/projects/work/` (or `fun/`)
+1. Run `pixi run -e figures python scripts/prep_images.py /path/to/source assets/img/projects/work/` (or `fun/`)
 2. Update the `img:` field in the project's `_projects/*.md` frontmatter
 3. Optionally add `img_position: top` (or `center`, `bottom`) to control cropping via CSS `object-position`
 
-Image pipeline generates responsive WebP versions at 480/800/1400px widths automatically.
+`prep_images.py` writes one WebP per photo. The build makes 480/800/1400px copies only for JPG, PNG,
+and GIF files (today the profile photo).

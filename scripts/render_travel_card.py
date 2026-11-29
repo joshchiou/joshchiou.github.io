@@ -6,9 +6,8 @@ _data/travel_cities.yml; writes assets/img/projects/fun/travel.webp (16:10).
 Re-run after editing the travel data files.
 
 Usage:
-    python3 scripts/render_travel_card.py
+    pixi run -e figures python scripts/render_travel_card.py
 
-Requires: pip install numpy matplotlib pyyaml
 """
 
 import json

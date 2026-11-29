@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Render assets/img/og-image.svg to og-image.png (1200x630) with headless Chromium.
 
-Usage: python3 scripts/render_og_image.py
+Usage: pixi run -e figures python scripts/render_og_image.py
 
 Photos the SVG references by file name (prof_pic.jpg) are embedded when rendering.
 
-Requires: pip install playwright && playwright install chromium
+Needs Chromium: `pixi run -e figures python -m playwright install chromium`, or set CHROMIUM_PATH.
 (or set CHROMIUM_PATH to an existing Chromium binary). Inter is fetched from
 Google Fonts and inlined, so the PNG matches the site typography without the
 browser needing network access.

@@ -2,12 +2,12 @@
 """Render the built /cv/ page to a PDF so the downloadable CV always matches cv.yml.
 
 Usage (after `bundle exec jekyll build`):
-    python3 scripts/build_cv_pdf.py                 # writes _site/assets/pdf/CV.pdf
-    python3 scripts/build_cv_pdf.py --out ~/CV.pdf  # write somewhere else
+    pixi run -e ci python scripts/build_cv_pdf.py                 # writes _site/assets/pdf/CV.pdf
+    pixi run -e ci python scripts/build_cv_pdf.py --out ~/CV.pdf  # write somewhere else
 
-Requires: pip install playwright && playwright install chromium
+Needs Chromium: `pixi run -e ci python -m playwright install chromium`, or set CHROMIUM_PATH.
 (or set CHROMIUM_PATH to an existing Chromium binary). Layout comes from the
-@media print rules in _sass/_custom.scss.
+@media print rules in _sass/site/_print.scss.
 """
 
 import argparse

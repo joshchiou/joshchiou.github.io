@@ -2,7 +2,7 @@
 # <i class="fa-solid fa-dna"></i>; assets/css/main.scss turns each entry into a CSS mask
 # (_sass/site/_icons.scss), so no icon font is downloaded. w and h are the SVG viewBox size; descent is
 # how far below the baseline the original font drew the glyph, as a fraction of its height.
-# To add an icon, copy its path from the same package version (npm, through Lilly Artifactory) and add
+# To add an icon, copy its path from the same package version (npm) and add
 # an entry under its class prefix. tests/test_frontend.py fails if a page uses an icon missing here.
 #
 # Font Awesome Free 6.6.0 by @fontawesome, https://fontawesome.com. Icons: CC BY 4.0
