@@ -1,13 +1,11 @@
 """Front-end checks on the built site: structured data, cache busting, responsive images, icons,
 narrow and dark pages, a run with the CDN unreachable, the search palette, the menu, layout shift.
 
-Runs against _site, or the build named by SITE_DIR. Same setup as test_interactive.py:
-    python3 -m pytest tests/test_frontend.py
+Runs against _site, or the build named by SITE_DIR (tests/conftest.py):
+    pixi run -e ci python -m pytest tests/test_frontend.py
 """
 
-import functools
 import hashlib
-import http.server
 import json
 import os
 import re
@@ -15,23 +13,11 @@ import threading
 from pathlib import Path
 
 import pytest
+import yaml
+from conftest import EXPECTED_MISSING, PAGES, ROOT, SITE, THIRD_PARTY, needs_site
 
-ROOT = Path(__file__).resolve().parent.parent
-SITE = Path(os.environ.get("SITE_DIR", ROOT / "_site"))
-
-yaml = pytest.importorskip("yaml")
-playwright = pytest.importorskip("playwright.sync_api")
-pytestmark = pytest.mark.skipif(not (SITE / "index.html").exists(), reason="site not built")
-
-PAGES = sorted(
-    "/" + str(p.relative_to(SITE)).removesuffix("index.html")
-    for p in SITE.rglob("*.html")
-    if p.relative_to(SITE).parts[0] not in ("assets", ".pixi") and not p.name.startswith("google")
-)
-THIRD_PARTY = re.compile(r"https?://([^/]*\.)?(goatcounter\.com|gc\.zgo\.at|cloudfront\.net|dimensions\.ai|altmetric\.com)/")
+pytestmark = needs_site
 CDN = re.compile(r"https?://(cdn\.jsdelivr\.net|cdnjs\.cloudflare\.com|unpkg\.com)/")
-# Pages may probe for travel photos that don't exist yet.
-EXPECTED_MISSING = re.compile(r"/assets/img/projects/fun/travel/travel-\d+\.webp$")
 
 
 def html(path):
@@ -85,6 +71,26 @@ def test_every_icon_on_the_site_has_a_glyph():
     assert missing == [], f"add these to _data/icons.yml: {missing}"
 
 
+def test_every_glyph_is_named_in_the_source():
+    """Only icons the site uses are listed (D-030). Some sit in branches or scripts that the built
+    pages do not show today, so this reads the source, not the build."""
+    icons = yaml.safe_load((ROOT / "_data" / "icons.yml").read_text())
+    folders = ["_includes", "_layouts", "_pages", "_projects", "_news", "assets/js"]
+    files = [p for d in folders for p in (ROOT / d).rglob("*") if p.is_file() and p.suffix in {".liquid", ".md", ".js", ".html"}]
+    files += [p for p in (ROOT / "_data").glob("*.yml") if p.name != "icons.yml"]
+    source = "".join(p.read_text() for p in files)
+    unused = sorted(f"{s} {n}" for s, names in icons.items() for n in names if n not in source)
+    assert unused == [], f"remove these from _data/icons.yml: {unused}"
+
+
+def test_citations_in_project_text_carry_no_author_marker():
+    """Co-first authors are starred in papers.bib; _plugins/citation-markers.rb strips the star."""
+    cites = [c for page in sorted((SITE / "projects").glob("*/index.html"))
+             for c in re.findall(r'<a class="citation"[^>]*>([^<]*)</a>', page.read_text())]
+    assert cites, "no citations found on the project pages"
+    assert [c for c in cites if "*" in c] == []
+
+
 def test_no_icon_fonts_are_shipped():
     # The only font files are the self-hosted text face (Inter, _sass/site/_fonts.scss).
     fonts = [p.name for p in SITE.joinpath("assets").rglob("*") if p.suffix in (".woff", ".woff2", ".ttf", ".eot")]
@@ -92,29 +98,6 @@ def test_no_icon_fonts_are_shipped():
 
 
 # ---------------------------------------------------------------- browser checks
-
-
-class QuietHandler(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
-
-
-@pytest.fixture(scope="module")
-def base_url():
-    handler = functools.partial(QuietHandler, directory=str(SITE))
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{server.server_address[1]}"
-    server.shutdown()
-
-
-@pytest.fixture(scope="module")
-def browser():
-    with playwright.sync_playwright() as p:
-        path = os.environ.get("CHROMIUM_PATH")
-        b = p.chromium.launch(executable_path=path) if path else p.chromium.launch()
-        yield b
-        b.close()
 
 
 @pytest.fixture

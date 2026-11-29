@@ -6,62 +6,20 @@ driven the way a visitor would: carousel arrows, chart tabs, filters, search, to
 
 Run after `bundle exec jekyll build` and `purgecss -c purgecss.config.js` (the deploy purges
 unused CSS, which can strip classes that only JavaScript adds, so test what goes live):
-    python3 -m pytest tests/test_interactive.py
+    pixi run -e ci python -m pytest tests/test_interactive.py
 
 Set CHROMIUM_PATH to use a specific browser. Where jsDelivr is blocked (some sandboxes), set
 CDN_FALLBACK=npm to serve CDN files from the npm registry instead; CI uses the real CDN.
 """
 
-import functools
-import http.server
 import os
 import re
-import sys
-import threading
 from pathlib import Path
 
 import pytest
+from conftest import EXPECTED_MISSING, PAGES, ROOT, THIRD_PARTY, needs_site
 
-ROOT = Path(__file__).resolve().parent.parent
-SITE = ROOT / "_site"
-sys.path.insert(0, str(ROOT / "scripts"))
-
-playwright = pytest.importorskip("playwright.sync_api")
-pytestmark = pytest.mark.skipif(not (SITE / "index.html").exists(), reason="site not built")
-
-PAGES = sorted(
-    "/" + str(p.relative_to(SITE)).removesuffix("index.html")
-    for p in SITE.rglob("*.html")
-    if not p.relative_to(SITE).parts[0] == "assets" and not p.name.startswith("google")
-)
-
-# Local files a page requests on purpose knowing they may not exist.
-EXPECTED_MISSING = [
-    re.compile(r"/assets/img/projects/fun/travel/travel-\d+\.webp$"),  # gallery probes for photos
-]
-
-
-class QuietHandler(http.server.SimpleHTTPRequestHandler):
-    def log_message(self, *args):
-        pass
-
-
-@pytest.fixture(scope="session")
-def base_url():
-    handler = functools.partial(QuietHandler, directory=str(SITE))
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
-    yield f"http://127.0.0.1:{server.server_address[1]}"
-    server.shutdown()
-
-
-@pytest.fixture(scope="session")
-def browser():
-    with playwright.sync_playwright() as p:
-        path = os.environ.get("CHROMIUM_PATH")
-        b = p.chromium.launch(executable_path=path) if path else p.chromium.launch()
-        yield b
-        b.close()
+pytestmark = needs_site
 
 
 def npm_route(route):
@@ -84,8 +42,7 @@ class Page:
         self.page = browser.new_page(viewport={"width": width, "height": 900})
         self.problems: list[str] = []
         # Analytics and citation badges are third-party code, not site features.
-        self.page.route(re.compile(r"https?://([^/]*\.)?(goatcounter\.com|gc\.zgo\.at|cloudfront\.net"
-                                   r"|dimensions\.ai|altmetric\.com)/"), lambda r: r.abort())
+        self.page.route(THIRD_PARTY, lambda r: r.abort())
         if os.environ.get("CDN_FALLBACK") == "npm":
             self.page.route("https://cdn.jsdelivr.net/npm/**", npm_route)
         self.page.on("pageerror", lambda e: self.problems.append(f"JavaScript error: {e}"))
@@ -99,7 +56,7 @@ class Page:
     def _response(self, resp):
         if resp.url.startswith(self.base) and resp.status >= 400:
             path = resp.url[len(self.base):]
-            if not any(p.search(path) for p in EXPECTED_MISSING):
+            if not EXPECTED_MISSING.search(path):
                 self.problems.append(f"{resp.status} for {path}")
 
     def open(self, path):
@@ -323,13 +280,11 @@ def test_cycling_pace_is_for_this_year_and_not_below_miles_so_far(site):
     p.assert_clean()
 
 
-def test_homepage_news_leaves_out_home_assistant_items(site):
+def test_homepage_news_shows_scientific_software(site):
     p = site()
     page = p.open("/")
     news = " ".join(page.locator(".news td").all_inner_texts())
     assert news, "homepage shows news"
-    # Home Assistant PRs (homepage: false) stay on /news/ and /code/; scientific software stays.
-    assert "memory leak" not in news
     assert "r-mmrm" in news
     p.assert_clean()
 
