@@ -586,3 +586,16 @@ removes the jump (layout shift 0) but first paint comes about 0.3 s later than w
 the 48 kB font competes with the stylesheets. Without the preload first paint is about 0.1 s
 earlier than the old Google Fonts setup, and the jump stays. On an ordinary connection the font
 costs a few tens of milliseconds. To switch, remove the preload link in `head.liquid`.
+
+## D-032: The favicon is a JC monogram with a bike wheel for the C
+
+**Date:** 2026-11-29 · **Status:** adopted (Josh picked it from five rounds of options)
+
+`assets/img/favicon.svg` and `assets/img/apple-touch-icon.png` (180 px, square corners) show a
+white J in Inter Bold and a C drawn as a wheel: cyan tire, thin white rim, five spokes, a hub, and
+two streaks of unequal length in the opening. The ground is the dark-mode background `#1c1c1d`
+and the tire is the dark-mode link color `#3fb0d4`.
+
+**Rejected:** the rounded blue JC it replaces (soft at 16 px, not the site typeface); the site
+blue as the ground (the most common tab color); a protein-chain C, a ligand dot, a chainring, a
+bike with no letters; straight thin spokes and three thin streaks (both fade at 16 px).
