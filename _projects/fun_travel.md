@@ -5,10 +5,10 @@ description: Places my wife and I have explored together, mapped from Google Tim
 img: assets/img/projects/fun/travel.webp
 importance: 5
 category: fun
-libs: [d3, swiper]
+libs: [d3]
 scripts: [travel]
 # Number of photos in assets/img/projects/fun/travel/ (travel-1.webp, travel-2.webp, ...). The
-# Photos section stays hidden at 0.
+# Photos section stays hidden at 0. Add `swiper` to `libs` when the first photo goes in.
 photo_count: 0
 ---
 

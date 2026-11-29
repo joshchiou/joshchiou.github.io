@@ -78,10 +78,6 @@
 {% endif %}
 <script defer src="{{ '/assets/js/theme.js' | relative_url | bust_file_cache }}"></script>
 
-{% if page.project_intro %}
-  <link rel="stylesheet" href="{{ '/assets/css/project-intro.css' | relative_url | bust_file_cache }}">
-{% endif %}
-
 {% if page.libs contains 'swiper' %}
   <link
     rel="stylesheet"

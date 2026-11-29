@@ -75,16 +75,6 @@ def correct_orientation(img: Image.Image) -> Image.Image:
     return img
 
 
-def strip_metadata(img: Image.Image) -> Image.Image:
-    """Return a clean copy with no EXIF, ICC profile, or other metadata."""
-    # Re-encode through a buffer to drop all ancillary chunks
-    buf = io.BytesIO()
-    # Save as PNG first (lossless, strips EXIF) then re-open
-    clean = Image.new(img.mode if img.mode in ('RGB', 'RGBA', 'L') else 'RGB', img.size)
-    clean.paste(img)
-    return clean
-
-
 def process_image(src: Path, dst: Path, quality: int, max_width: int, max_height: int,
                   keep_names: bool, dry_run: bool, index: int) -> dict:
     """Process a single image. Returns a result dict."""

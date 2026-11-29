@@ -1,12 +1,8 @@
-**/*.map
 **/*.min.css
 **/*.min.js
 assets/css/main.scss
 assets/js/search-data.js
-assets/js/distillpub/template.v2.js
 assets/js/search/*.js
-_posts/2015-10-20-math.md
-_sass/font-awesome/*.scss
 
 # Written by data workflows (scripts/update_*.py, parse_location_history.py);
 # formatting them would be undone on the next automated update.
@@ -21,7 +17,6 @@ pixi.lock
 
 # Vendored or third-party files
 assets/json/world-countries.geojson
-assets/js/distillpub/
 google*.html
 
 # Historical design notes, kept as written

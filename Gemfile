@@ -2,7 +2,6 @@ source 'https://rubygems.org'
 gem 'observer'  # removed from Ruby stdlib in 3.4+; needed by citeproc-ruby
 gem 'benchmark' # removed from Ruby stdlib in 3.4+; needed by jekyll plugins
 group :jekyll_plugins do
-    gem 'classifier-reborn'
     gem 'jekyll'
     gem 'jekyll-email-protect'
     gem 'jekyll-feed'
@@ -12,12 +11,7 @@ group :jekyll_plugins do
     gem 'jekyll-regex-replace'
     gem 'jekyll-scholar'
     gem 'jekyll-sitemap'
-    gem 'jekyll-toc'
-    gem 'jemoji'
     gem 'mini_racer'
-    gem 'unicode_utils'
+    gem 'nokogiri' # jekyll-link-attributes requires it without declaring it
     gem 'webrick'
-end
-group :other_plugins do
-    gem 'css_parser'
 end

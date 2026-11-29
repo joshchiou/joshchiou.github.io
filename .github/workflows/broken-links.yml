@@ -1,40 +1,12 @@
 name: Check for broken links
 
+# External links in the Markdown and HTML sources. Outside sites fail on their own schedule, so
+# this runs weekly, not on pushes or pull requests; the deploy checks local links offline.
+
 on:
-  push:
-    branches:
-      - master
-      - main
-    paths:
-      - "assets/**"
-      - "**.html"
-      - "**.js"
-      - "**.liquid"
-      - "**/*.md"
-      - "**.yml"
-      - "!.github/workflows/axe.yml"
-      - "!.github/workflows/deploy-docker-tag.yml"
-      - "!.github/workflows/deploy-image.yml"
-      - "!.github/workflows/docker-slim.yml"
-      - "!.github/workflows/lighthouse-badger.yml"
-      - "!.github/workflows/prettier.yml"
-  pull_request:
-    branches:
-      - master
-      - main
-    paths:
-      - "assets/**"
-      - "**.html"
-      - "**.js"
-      - "**.liquid"
-      - "**/*.md"
-      - "**.yml"
-      - "!.github/workflows/axe.yml"
-      - "!.github/workflows/deploy-docker-tag.yml"
-      - "!.github/workflows/deploy-image.yml"
-      - "!.github/workflows/docker-slim.yml"
-      - "!.github/workflows/lighthouse-badger.yml"
-      - "!.github/workflows/prettier.yml"
+  schedule:
+    - cron: "0 13 * * 1" # Mondays 13:00 UTC
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -49,15 +21,11 @@ jobs:
         uses: lycheeverse/lychee-action@e7477775783ea5526144ba13e8db5eec57747ce8 # v2.9.0
         with:
           fail: true
-          # removed md files that include liquid tags
-          # exclude domains that block bots (scholar, linkedin, doi, publisher sites)
+          # Domains that block bots are listed in .lycheeignore.
           args: >-
             --user-agent 'curl/7.54'
-            --exclude 'https?://(www\.)?(scholar\.google|linkedin|doi\.org|nature\.com|pfizer\.com|lilly\.com|twitter\.com|x\.com)'
             --exclude-path README.md
-            --exclude-path _pages/404.md
-            --exclude-path _pages/blog.md
-            --exclude-path _posts/2018-12-22-distill.md
-            --exclude-path _posts/2023-04-24-videos.md
+            --exclude-path docs/superpowers
+            --exclude-path docs/review
             --verbose --no-progress
             './**/*.md' './**/*.html'

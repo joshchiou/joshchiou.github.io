@@ -87,7 +87,7 @@ Every project page follows the same pattern:
 | `related_publications` | `true` to list cited papers at the bottom                                            |
 
 The fun pages pull from their own data files: cycling from `_data/cycling_*.json` (see [cycling-data.md](cycling-data.md)), `bikes.yml`,
-`bike_gallery.yml`, `featured_rides.yml`, `cycling_locations.yml`; cocktails from
+`featured_rides.yml`; cocktails from
 `cocktail_recipes.yml`, `cocktail_bars.yml`, `cocktail_gallery.yml`; Home Assistant from `hass_layers.yml`,
 `hass_stats.yml`; travel from `travel_countries.yml`, `travel_cities.yml`; Claire from
 `claire.yml`, `claire_genetics.yml`.
@@ -178,7 +178,7 @@ field naming its ids from `_data/publication_themes.yml` (space-separated; leave
 paper, add `selected = {true}`, a `cv_order`, a `tldr` (see the writing guide), and a 4:3 `preview`
 image in `assets/img/publication_preview/`.
 
-**News item.** Add `_news/YYYY-MM-DD-slug.md` with `layout: post`, `date`, and `inline: true`, and
+**News item.** Add `_news/YYYY-MM-DD-slug.md` with `date` and `inline: true`, and
 one or two sentences of inline HTML. Links use `target="_blank"`. The homepage shows scientific,
 speaking, career, and scientific-software news; for hobby code (Home Assistant PRs) add
 `homepage: false` so it stays on `/news/` and the code page only.

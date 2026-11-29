@@ -140,11 +140,6 @@ Selected merged pull requests to community scientific software.
     <div class="github-profile-left">
       <a href="https://github.com/joshchiou" target="_blank" rel="noopener noreferrer"
          class="github-profile-identity">
-        {% if gh.avatar_url %}
-          <img src="{{ gh.avatar_url }}" alt="GitHub avatar" class="github-avatar">
-        {% else %}
-          <img src="" alt="GitHub avatar" class="github-avatar" style="display:none">
-        {% endif %}
         <div>
           <div class="github-profile-name">{{ site.first_name }} {{ site.last_name }}</div>
           <div class="github-profile-login">@joshchiou</div>
