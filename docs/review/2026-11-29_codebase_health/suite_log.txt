@@ -1,0 +1,51 @@
+...................................................                      [100%]
+============================= slowest 30 durations =============================
+0.12s call     tests/test_check_site.py::test_hardcoded_publication_count_is_caught
+0.08s call     tests/test_check_site.py::test_built_site_passes
+0.08s call     tests/test_check_site.py::test_missing_entry_on_publications_page_is_caught
+0.08s call     tests/test_check_site.py::test_stale_citation_stat_is_caught
+0.07s call     tests/test_check_site.py::test_real_data_files_pass
+0.04s call     tests/test_sitelib.py::test_profile_ids_come_from_config
+0.03s call     tests/test_check_site.py::test_real_bib_matches_entry_count
+0.03s call     tests/test_check_site.py::test_thesis_is_listed_but_not_counted
+0.03s call     tests/test_sitelib.py::test_parse_bib_reads_the_committed_file
+
+(21 durations < 0.005s hidden.  Use -vv to show these durations.)
+51 passed in 0.73s
+........................................................................ [ 55%]
+..........................................................               [100%]
+============================= slowest 30 durations =============================
+3.15s call     tests/test_frontend.py::test_homepage_layout_shift_on_a_phone
+2.88s call     tests/test_interactive.py::test_filters_keep_only_talks_and_press_of_listed_papers
+2.77s call     tests/test_interactive.py::test_publication_filters
+2.62s call     tests/test_interactive.py::test_cycling_charts_and_bike_carousel
+2.58s call     tests/test_interactive.py::test_homepage_count_up_ends_on_real_numbers
+2.06s call     tests/test_interactive.py::test_cocktail_carousel_arrows_and_dots
+1.85s call     tests/test_interactive.py::test_publication_search_and_toggles
+1.82s call     tests/test_frontend.py::test_search_palette_loads_on_first_use
+1.24s call     tests/test_frontend.py::test_search_placeholder_and_group_labels_meet_contrast
+1.19s call     tests/test_interactive.py::test_site_search_opens
+1.19s call     tests/test_frontend.py::test_menu_button_below_768px[390-True]
+1.14s call     tests/test_frontend.py::test_menu_button_below_768px[700-True]
+1.14s call     tests/test_frontend.py::test_search_shortcut_opens_the_palette_before_it_has_loaded
+1.13s call     tests/test_interactive.py::test_cycling_pace_is_for_this_year_and_not_below_miles_so_far
+1.06s call     tests/test_frontend.py::test_pages_work_with_the_cdn_unreachable[/publications/]
+1.01s call     tests/test_frontend.py::test_pages_work_with_the_cdn_unreachable[/cv/]
+1.00s call     tests/test_frontend.py::test_pages_work_with_the_cdn_unreachable[/]
+1.00s call     tests/test_frontend.py::test_pages_work_with_the_cdn_unreachable[/projects/fun_home_assistant/]
+0.99s call     tests/test_interactive.py::test_mobile_menu
+0.98s call     tests/test_frontend.py::test_pages_work_with_the_cdn_unreachable[/code/]
+0.98s call     tests/test_frontend.py::test_pages_work_with_the_cdn_unreachable[/projects/fun_cycling/]
+0.96s call     tests/test_frontend.py::test_pages_work_with_the_cdn_unreachable[/projects/work_islet_epigenomics/]
+0.96s call     tests/test_frontend.py::test_pages_work_with_the_cdn_unreachable[/projects/work_t1d_exocrine/]
+0.96s call     tests/test_frontend.py::test_pages_work_with_the_cdn_unreachable[/projects/fun_cocktails/]
+0.96s call     tests/test_frontend.py::test_pages_work_with_the_cdn_unreachable[/projects/fun_cats/]
+0.96s call     tests/test_frontend.py::test_pages_work_with_the_cdn_unreachable[/projects/]
+0.96s call     tests/test_frontend.py::test_pages_work_with_the_cdn_unreachable[/projects/work_ukb_ppp/]
+0.95s call     tests/test_frontend.py::test_pages_work_with_the_cdn_unreachable[/news/]
+0.95s call     tests/test_frontend.py::test_pages_work_with_the_cdn_unreachable[/projects/fun_travel/]
+0.95s call     tests/test_frontend.py::test_pages_work_with_the_cdn_unreachable[/projects/work_pfizer_targets/]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_update_github.py:9: could not import 'requests': No module named 'requests'
+SKIPPED [1] tests/test_update_publications.py:9: could not import 'requests': No module named 'requests'
+130 passed, 2 skipped in 75.18s (0:01:15)
