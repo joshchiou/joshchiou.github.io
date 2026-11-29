@@ -216,8 +216,11 @@ def rebuild() -> None:
         "monthly": [{"month": k, "distance_km": round(v, 1)} for k, v in sorted(monthly.items())],
         "rides_missing_elevation": sum(1 for r in rides if r["elevation_m"] is None),
         "last_ride": rides[-1]["date"] if rides else archive["through"],
-        "updated_at": datetime.now(timezone.utc).isoformat(),
     }
+    # Keep the old timestamp when nothing else moved, so a repeated ride leaves no diff to commit.
+    previous = load(STATS, {})
+    unchanged = {k: v for k, v in previous.items() if k != "updated_at"} == stats
+    stats["updated_at"] = (unchanged and previous.get("updated_at")) or datetime.now(timezone.utc).isoformat()
     write(STATS, stats)
     write(CALENDAR, [[d, round(v, 2)] for d, v in sorted(daily.items())])
 

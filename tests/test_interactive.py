@@ -436,3 +436,22 @@ def test_filters_keep_only_talks_and_press_of_listed_papers(site):
     assert len(shown(talks)) == 2 and page.locator("#talks").is_visible()
     page.click("#pub-filter-reset")
     assert len(shown(talks)) == talks.count() and len(shown(press)) == press.count()
+
+
+def test_a_link_to_one_paper_or_section_is_not_a_search(site):
+    """The search palette opens /publications/#<bib key>; that must not filter the list."""
+    p = site()
+    page = p.open("/publications/#sun2023plasma")
+    items = page.locator(".publications ol.bibliography > li")
+    assert all(e.is_visible() for e in items.all()), "every entry is still listed"
+    assert page.input_value("#bibsearch") == ""
+    assert page.locator("#sun2023plasma").is_visible()
+
+    page = p.open("/publications/#talks")
+    assert page.input_value("#bibsearch") == "" and page.locator("#talks").is_visible()
+
+    # A hash that names nothing on the page is still a search term.
+    page = p.open("/publications/#proteomic")
+    page.wait_for_timeout(600)
+    assert page.input_value("#bibsearch") == "proteomic"
+    assert 0 < sum(1 for e in items.all() if e.is_visible()) < items.count()

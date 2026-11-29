@@ -64,8 +64,9 @@ Two pages are reachable but not in the navigation bar: `/news/` (full news archi
 ### Projects
 
 Each file in `_projects/` is one card and one page. The filename prefix sets the section:
-`work_*.md` (category `work`) and `fun_*.md` (category `fun`). Cards within a section are ordered by
-`importance` (lower comes first).
+`work_*.md` (category `work`) and `fun_*.md` (category `fun`). Fun cards are ordered by
+`importance`, lower first. Work cards run the other way, newest first, so a new work project takes
+the highest `importance`.
 
 Every project page follows the same pattern:
 
@@ -81,7 +82,7 @@ Every project page follows the same pattern:
 | `img_credit`           | Attribution line; required for any figure taken from a paper                         |
 | `img_position`         | Optional `top`, `center`, or `bottom` crop anchor                                    |
 | `og_image`             | Relative path to a JPG used for link previews                                        |
-| `importance`           | Sort order within the section                                                        |
+| `importance`           | Sort order within the section (work: highest first; fun: lowest first)               |
 | `category`             | `work` or `fun`                                                                      |
 | `related_publications` | `true` to list cited papers at the bottom                                            |
 

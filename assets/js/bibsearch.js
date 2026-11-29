@@ -1,6 +1,7 @@
 import { highlightSearchTerm } from "./highlight-search-term.js";
 
-// Publications page: text search (kept in the URL hash, as in upstream al-folio)
+// Publications page: text search (kept in the URL hash, as in upstream al-folio, unless the
+// hash is the id of an entry or heading, which is then a plain link)
 // plus two dropdowns, "show" (selected papers, or first or co-first authorship)
 // and "theme", kept in the query string (e.g. ?show=first&theme=diabetes). A journal filter
 // (?journal=Nature) has no dropdown: the homepage journal chips link to it.
@@ -194,6 +195,14 @@ document.addEventListener("DOMContentLoaded", function () {
   // before this module loaded instead of clearing it.
   const readHash = () => {
     const term = decodeURIComponent(window.location.hash.substring(1));
+    // The search palette links to /publications/#<bib key>, and #talks and #press are headings.
+    const target = term ? document.getElementById(term) : null;
+    if (target) {
+      searchInput.value = "";
+      apply();
+      target.scrollIntoView();
+      return;
+    }
     if (term || window.location.hash) searchInput.value = term;
     apply();
   };

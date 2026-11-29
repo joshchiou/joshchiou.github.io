@@ -86,7 +86,12 @@
   /* ── Map init ────────────────────────────────────────────────────────── */
   function initMap() {
     var el = document.getElementById("travel-map-svg");
-    if (!el || typeof d3 === "undefined") return;
+    if (!el) return;
+    if (typeof d3 === "undefined") {
+      var waiting = document.getElementById("travel-map-loading");
+      if (waiting) waiting.textContent = "The map couldn't load.";
+      return;
+    }
 
     var W = 960,
       H = 500;

@@ -140,10 +140,11 @@ def test_import_skips_days_in_the_strava_archive(data, monkeypatch):
 
 
 def test_import_twice_changes_nothing(data, monkeypatch):
+    files = ["cycling_rides.json", "cycling_stats.json", "cycling_calendar.json"]
     run(monkeypatch, "import-health", str(export_zip(data)))
-    first = (data / "cycling_rides.json").read_text()
+    first = [(data / f).read_text() for f in files]
     run(monkeypatch, "import-health", str(export_zip(data)))
-    assert (data / "cycling_rides.json").read_text() == first
+    assert [(data / f).read_text() for f in files] == first
 
 
 SHORTCUT = {"start": "2026-07-10T08:00:00-04:00", "end": "2026-07-10T08:42:30-04:00", "distance": 9.0, "unit": "mi"}
