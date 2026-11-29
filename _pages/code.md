@@ -131,18 +131,18 @@ Selected merged pull requests to community scientific software.
 <div id="contrib-empty" style="display:none" class="text-muted mb-3">No contributions match the selected filters.</div>
 
 <div class="mt-3">
-  <a href="https://github.com/search?q=author%3Ajoshchiou+is%3Apr+is%3Amerged&type=pullrequests"
+  <a href="https://github.com/search?q=author%3A{{ site.github_username }}+is%3Apr+is%3Amerged&type=pullrequests"
      target="_blank" rel="noopener noreferrer">See all merged pull requests &rarr;</a>
 </div>
 
 <div class="github-profile-card mt-5" id="github-profile-card">
   <div class="github-profile-inner-d">
     <div class="github-profile-left">
-      <a href="https://github.com/joshchiou" target="_blank" rel="noopener noreferrer"
+      <a href="https://github.com/{{ site.github_username }}" target="_blank" rel="noopener noreferrer"
          class="github-profile-identity">
         <div>
           <div class="github-profile-name">{{ site.first_name }} {{ site.last_name }}</div>
-          <div class="github-profile-login">@joshchiou</div>
+          <div class="github-profile-login">@{{ site.github_username }}</div>
         </div>
       </a>
     </div>

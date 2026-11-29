@@ -95,8 +95,8 @@
       "@type": "Person",
       "name": "Joshua Chiou",
       "honorificSuffix": "PhD",
-      "url": "https://joshchiou.github.io",
-      "image": "https://joshchiou.github.io/assets/img/prof_pic.jpg",
+      "url": "{{ site.url }}",
+      "image": "{{ site.url }}/assets/img/prof_pic.jpg",
       "jobTitle": "Director, Genomics",
       "worksFor": {
         "@type": "Organization",
@@ -136,10 +136,10 @@
         "Data Science"
       ],
       "sameAs": [
-        "https://scholar.google.com/citations?user=cIiNWmYAAAAJ",
-        "https://orcid.org/0000-0002-4618-0647",
+        "https://scholar.google.com/citations?user={{ site.scholar_userid }}",
+        "https://orcid.org/{{ site.orcid_id }}",
         "https://www.linkedin.com/in/joshchiou",
-        "https://github.com/joshchiou",
+        "https://github.com/{{ site.github_username }}",
         "https://pubmed.ncbi.nlm.nih.gov/?term=chiou+joshua",
         "https://www.semanticscholar.org/author/Joshua-Chiou/29873803",
         "https://www.scopus.com/authid/detail.uri?authorId=57204148845",
@@ -153,7 +153,7 @@
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "Joshua Chiou",
-      "url": "https://joshchiou.github.io",
+      "url": "{{ site.url }}",
       "description": "Personal academic website of Joshua Chiou (Director, Genomics at Lilly).",
       "author": {
         "@type": "Person",
@@ -163,7 +163,7 @@
         "@type": "SearchAction",
         "target": {
           "@type": "EntryPoint",
-          "urlTemplate": "https://joshchiou.github.io/publications/#{search_term_string}"
+          "urlTemplate": "{{ site.url }}/publications/#{search_term_string}"
         },
         "query-input": "required name=search_term_string"
       }
