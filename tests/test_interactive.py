@@ -407,3 +407,32 @@ def test_site_search_opens(site):
     page.keyboard.press("Enter")
     page.wait_for_url("**/publications/", timeout=5000)
     p.assert_clean()
+
+
+def test_filters_keep_only_talks_and_press_of_listed_papers(site):
+    """Talks and press follow the publication filters through the paper each one names."""
+    p = site()
+    page = p.open("/publications/")
+    talks = page.locator(".talks-list:not(.press-list) > .talk-item")
+    press = page.locator(".press-list > .talk-item")
+
+    def shown(rows):
+        return [r.get_attribute("data-papers") for r in rows.all() if r.is_visible()]
+
+    assert len(shown(talks)) == talks.count() and len(shown(press)) == press.count()
+
+    page = p.open("/publications/?journal=Nature")
+    assert set(shown(talks)) == {"chiou2021interpreting", "sun2023plasma"}
+    assert set(shown(press)) == {"chiou2021interpreting", "sun2023plasma"}
+
+    page = p.open("/publications/?journal=Cell")
+    assert shown(talks) == [] and shown(press) == []
+    assert not page.locator("#talks").is_visible() and not page.locator("#press").is_visible()
+
+    # A search on its own also finds a talk by its own words.
+    page = p.open("/publications/")
+    page.fill("#bibsearch", "tirzepatide")
+    page.wait_for_timeout(600)
+    assert len(shown(talks)) == 2 and page.locator("#talks").is_visible()
+    page.click("#pub-filter-reset")
+    assert len(shown(talks)) == talks.count() and len(shown(press)) == press.count()

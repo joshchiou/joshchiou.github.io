@@ -1,5 +1,6 @@
 # Media coverage, shown on the publications page (_includes/press.liquid).
-# Newest first. `paper` is an optional bib key from _bibliography/papers.bib.
+# Newest first. `paper` is an optional bib key from _bibliography/papers.bib
+# (or a list of them): the item stays visible when a filter on that page keeps the paper.
 - outlet: Lilly press release
   note: mentions the SURMOUNT-5 proteomics oral presentation
   title: Lilly to present new data on Foundayo, retatrutide, and eloraTZP at EASD 2026, as it strives to change the course of cardiometabolic health

@@ -4,6 +4,8 @@ import { highlightSearchTerm } from "./highlight-search-term.js";
 // plus two dropdowns, "show" (selected papers, or first or co-first authorship)
 // and "theme", kept in the query string (e.g. ?show=first&theme=diabetes). A journal filter
 // (?journal=Nature) has no dropdown: the homepage journal chips link to it.
+// While anything is filtered, a talk or press item stays only if a paper named in its
+// data-papers is still listed, or if the search term (used alone) is in its own text.
 // Each entry carries its filter data on a hidden .pub-filter-data span from
 // _layouts/bib.liquid.
 document.addEventListener("DOMContentLoaded", function () {
@@ -23,6 +25,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const d = li.querySelector(".pub-filter-data");
     return d ? d.dataset : {};
   };
+  const related = Array.from(document.querySelectorAll(".publications .talk-item"));
   const isCounted = (li) => dataOf(li).counted !== "false";
   const countedTotal = items.filter(isCounted).length;
 
@@ -104,7 +107,24 @@ document.addEventListener("DOMContentLoaded", function () {
       }
     });
 
-    const filtering = Boolean(searchTerm || state.show || state.theme || state.journal);
+    const narrowed = Boolean(state.show || state.theme || state.journal);
+    const filtering = Boolean(searchTerm || narrowed);
+    const listed = (key) => {
+      const entry = document.getElementById(key);
+      const li = entry && entry.closest("ol.bibliography > li");
+      return Boolean(li) && !li.classList.contains("unloaded");
+    };
+    related.forEach((li) => {
+      const keys = (li.dataset.papers || "").split(/\s+/).filter(Boolean);
+      const ownText = Boolean(searchTerm) && !narrowed && li.textContent.toLowerCase().includes(searchTerm);
+      if (filtering && !keys.some(listed) && !ownText) li.classList.add("unloaded");
+    });
+    document.querySelectorAll(".publications .talks-list").forEach((ul) => {
+      if (ul.querySelector(":scope > .talk-item:not(.unloaded)")) return;
+      ul.classList.add("unloaded");
+      if (ul.previousElementSibling) ul.previousElementSibling.classList.add("unloaded");
+    });
+
     if (countEl) {
       // The element stays in the page (empty when idle) so screen readers announce the first change.
       const extra = uncountedVisible ? `, plus the PhD thesis` : "";

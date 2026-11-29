@@ -84,6 +84,14 @@ def test_unknown_theme_fails(tmp_path):
     assert not any("theme 'diabetes'" in f for f in check_site.failures)
 
 
+def test_talk_or_press_naming_a_missing_paper_fails(tmp_path):
+    entries = bib(tmp_path, make())
+    cv = [{"title": "Talks & Presentations", "contents": [{"title": "A talk", "paper": "a2021"}, {"title": "B talk", "paper": ["nope"]}]}]
+    check_site.check_paper_links(entries, cv, [{"title": "A story", "paper": "gone2020"}, {"title": "No paper"}])
+    assert any("'nope'" in f for f in check_site.failures) and any("'gone2020'" in f for f in check_site.failures)
+    assert not any("'a2021'" in f for f in check_site.failures)
+
+
 def test_top_journal_misspelling_fails(tmp_path):
     entries = bib(tmp_path, make(journal="Nature genetics"))
     check_site.check_bib(entries, {"top_journals": ["Nature Genetics"]})

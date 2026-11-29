@@ -107,6 +107,18 @@ def check_bib(entries: list[dict], config: dict) -> None:
                 fail(f"papers.bib: {e['key']} journal {journal!r} should be spelled {name!r}")
 
 
+def check_paper_links(entries: list[dict], cv: list[dict], press: list[dict]) -> None:
+    """Fail on a talk or press item whose `paper` is not a key in papers.bib."""
+    keys = {e["key"] for e in entries}
+    talks = next((s["contents"] for s in cv if s.get("title") == "Talks & Presentations"), [])
+    for source, items in (("cv.yml talk", talks), ("press.yml item", press)):
+        for item in items:
+            named = item.get("paper") or []
+            for key in [named] if isinstance(named, str) else named:
+                if key not in keys:
+                    fail(f"{source} {item['title'][:50]!r}: paper {key!r} is not in papers.bib")
+
+
 def check_scholar(stats: dict) -> None:
     for field in ("citations", "h_index", "i10_index"):
         if not isinstance(stats.get(field), int) or stats[field] < 0:
@@ -273,6 +285,7 @@ def main() -> None:
     scholar = load_json("scholar_stats.json")
 
     check_bib(entries, config)
+    check_paper_links(entries, load_yaml(DATA / "cv.yml"), load_yaml(DATA / "press.yml"))
     check_scholar(scholar)
     check_cycling(load_json("cycling_stats.json"))
     check_travel(load_yaml(DATA / "travel_countries.yml"), load_yaml(DATA / "travel_cities.yml"))

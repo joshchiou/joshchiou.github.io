@@ -37,8 +37,7 @@
           maindescription: >-
             I worked on cardiovascular and renal target discovery with biologists, machine learning
             researchers, and scientists in functional genomics and platform development. The work
-            combined human genetics and functional genomics with large language models. I also co-led the team that built the
-            cloud infrastructure for genomics analysis across the organization.
+            combined human genetics and functional genomics with large language models.
         - title: Senior Computational Geneticist
           year: 2021 - 2023
           maindescription: >-
@@ -173,6 +172,7 @@
         - linkname: abstract
           link: "https://easddistribute.m-anage.com/from.storage?image=DRQMKAdip9FzW2MCANbX41tkQmjbrlQspmPo0v0BxT9lAgy13X6VS7zqtYA0Botg0"
     - title: "Advancing Early Target Discovery through Large-Scale Proteomics and Expansion Plans for the UKB-PPP"
+      paper: sun2023plasma
       institution: Festival of Genomics Boston
       location: Boston, MA
       year: 2025
@@ -205,12 +205,14 @@
         - linkname: abstracts
           link: "https://www.ashg.org/wp-content/uploads/2023/10/ASHG2023-PosterAbstracts.pdf"
     - title: "Large-scale genetic association and single cell accessible chromatin mapping define cell type-specific mechanisms of type 1 diabetes risk"
+      paper: chiou2021interpreting
       institution: ASHG Annual Meeting
       location: Virtual
       year: 2020
       description:
         - Poster
     - title: "Single cell accessible chromatin in pancreatic islets reveals cell type- and state-specific regulatory programs of type 2 diabetes risk variants"
+      paper: chiou2021single
       institution: HIRN Annual Investigator Meeting
       location: Washington, DC
       year: 2019
@@ -220,12 +222,14 @@
         - linkname: meeting
           link: "https://hirnetwork.org/news-meetings/hirn2019"
     - title: "A novel type 1 diabetes susceptibility locus affects CFTR regulation in pancreatic ductal cells"
+      paper: chiou2021interpreting
       institution: ASHG Annual Meeting
       location: San Diego, CA
       year: 2018
       description:
         - Platform talk
     - title: "Alternative Topologies to Build the HK97-like (Johnson) Fold for Protein Chainmail"
+      paper: chainmail2018protein
       institution: Southern California Society for Microscopy and Microanalysis (SCSMM)
       location: Pasadena, CA
       year: 2015

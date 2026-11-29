@@ -1,13 +1,14 @@
 {% comment %}
   Talks list for the publications page. Reads the "Talks & Presentations"
-  section of _data/cv.yml so the CV and this list share one source.
+  section of _data/cv.yml so the CV and this list share one source. A talk's optional
+  `paper` (a bib key, or a list of them) ties it to the publication filters.
 {% endcomment %}
 {% assign talks_section = site.data.cv | where: 'title', 'Talks & Presentations' | first %}
 {% if talks_section %}
   <h2 class="pub-section-heading talks-heading" id="talks">Talks and presentations</h2>
   <ul class="talks-list">
     {% for talk in talks_section.contents %}
-      <li class="talk-item">
+      <li class="talk-item" data-papers="{{ talk.paper | join: ' ' }}">
         <div class="talk-year">{{ talk.year }}</div>
         <div class="talk-body">
           <div class="talk-title">{{ talk.title }}</div>
