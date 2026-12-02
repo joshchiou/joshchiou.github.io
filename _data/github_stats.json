@@ -32,11 +32,11 @@
       "description": "Analytical tools and pipelines for bulk and single cell epigenomic and human genetic data"
     },
     "joshchiou/joshchiou.github.io": {
-      "language": "HTML",
+      "language": "Python",
       "languages": [
-        "HTML",
+        "Python",
         "SCSS",
-        "JavaScript"
+        "TeX"
       ],
       "stars": 1,
       "forks": 0,
@@ -53,5 +53,5 @@
       "description": "A conda-smithy repository for r-mmrm."
     }
   },
-  "updated_at": "2026-11-24T19:42:09.137096+00:00"
+  "updated_at": "2026-12-02T06:08:48.866406+00:00"
 }
